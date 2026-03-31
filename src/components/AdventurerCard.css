@@ -1,0 +1,493 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+/* ══════════════════════════════════════════════════════════════
+   KEYFRAMES
+══════════════════════════════════════════════════════════════ */
+@keyframes diagonalFlipEntry {
+  0% {
+    transform:
+      translate(-600px, 180px)
+      rotateX(65deg) rotateY(-190deg) rotateZ(-38deg)
+      scale(0.45);
+    opacity: 0;
+  }
+  20% {
+    transform:
+      translate(-130px, 70px)
+      rotateX(45deg) rotateY(-115deg) rotateZ(-18deg)
+      scale(0.78);
+    opacity: 0.5;
+  }
+  48% {
+    transform:
+      translate(55px, -70px)
+      rotateX(-28deg) rotateY(28deg) rotateZ(22deg)
+      scale(1.1);
+    opacity: 1;
+  }
+  72% {
+    transform:
+      translate(25px, -35px)
+      rotateX(38deg) rotateY(205deg) rotateZ(-12deg)
+      scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform:
+      translate(0, 0)
+      rotateX(0deg) rotateY(360deg) rotateZ(0deg)
+      scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0%   { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(250%)  skewX(-20deg); }
+}
+
+@keyframes holo-shift {
+  0%   { background-position: 0% 50%;   }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%;   }
+}
+
+@keyframes scanline-card {
+  0%   { top: -10%; }
+  100% { top: 110%; }
+}
+
+@keyframes pulse-glow {
+  0%,100% { opacity: 0.6; }
+  50%      { opacity: 1;   }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CARD WRAPPER
+══════════════════════════════════════════════════════════════ */
+.adventurer-card-wrapper {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 1400px;
+  pointer-events: none;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   BASE CARD
+══════════════════════════════════════════════════════════════ */
+.adventurer-card {
+  position: relative;
+  width: 480px;
+  height: 270px;
+  border-radius: 18px;
+  padding: 0;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  animation: diagonalFlipEntry 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  opacity: 0;
+}
+
+/* ── Holographic overlay ────────────────────────────────────── */
+.adventurer-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    125deg,
+    transparent 0%,
+    rgba(255,255,255,0.04) 30%,
+    rgba(255,215,0,0.06)   45%,
+    rgba(255,255,255,0.02) 55%,
+    rgba(100,150,255,0.04) 70%,
+    transparent 100%
+  );
+  background-size: 300% 300%;
+  animation: holo-shift 6s ease infinite;
+  z-index: 3;
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+/* ── Shimmer sweep ──────────────────────────────────────────── */
+.adventurer-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 50%; height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.08),
+    transparent
+  );
+  animation: shimmer 3.5s ease 1.8s infinite;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* ── Inner content layer ────────────────────────────────────── */
+.card-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+/* ── Scanline on card ───────────────────────────────────────── */
+.card-scanline {
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+  animation: scanline-card 4s linear 1.8s infinite;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CARD HEADER ROW
+══════════════════════════════════════════════════════════════ */
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.card-guild-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.58rem;
+  letter-spacing: 4px;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.card-guild-title {
+  font-family: 'Cinzel', serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.85);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.card-id-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.62rem;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 1px;
+  text-align: right;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CARD BODY
+══════════════════════════════════════════════════════════════ */
+.card-body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* ── Avatar circle ──────────────────────────────────────────── */
+.card-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.3);
+  border: 2px solid rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-avatar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.15), transparent 60%);
+}
+
+/* ── Info block ─────────────────────────────────────────────── */
+.card-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.card-name {
+  font-family: 'Cinzel', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+}
+
+.card-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.68rem;
+  color: rgba(255,255,255,0.45);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+/* ── Stats row ──────────────────────────────────────────────── */
+.card-stats {
+  display: flex;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.card-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.card-stat-value {
+  font-family: 'Cinzel', serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.card-stat-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ── Rank badge (right side) ────────────────────────────────── */
+.card-rank-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.card-rank-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255,255,255,0.25);
+  background: rgba(0,0,0,0.3);
+  position: relative;
+}
+
+.card-rank-letter {
+  font-family: 'Cinzel', serif;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1;
+}
+
+.card-rank-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.52rem;
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CARD FOOTER
+══════════════════════════════════════════════════════════════ */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding-top: 12px;
+}
+
+.card-chip {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.card-chip-block {
+  width: 10px; height: 8px;
+  border-radius: 1px;
+  background: rgba(255,255,255,0.15);
+}
+.card-chip-block:nth-child(2) { background: rgba(255,255,255,0.22); }
+.card-chip-block:nth-child(3) { background: rgba(255,255,255,0.1);  }
+
+.card-signature {
+  font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 1px;
+  font-style: italic;
+}
+
+.card-validity {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  color: rgba(255,255,255,0.2);
+  letter-spacing: 1px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SUCCESS SCREEN
+══════════════════════════════════════════════════════════════ */
+.success-page {
+  min-height: 100vh;
+  background: #050509;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Courier New', Consolas, monospace;
+  position: relative;
+  overflow: hidden;
+}
+
+.success-grid-bg {
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(255,215,0,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,215,0,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+
+.success-orb {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+.success-orb.gold {
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(255,200,0,0.06) 0%, transparent 65%);
+  top: -15%; left: 50%; transform: translateX(-50%);
+}
+.success-orb.purple {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(120,80,255,0.06) 0%, transparent 70%);
+  bottom: 5%; right: 5%;
+}
+
+.success-scanlines {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent, transparent 2px,
+    rgba(0,0,0,0.025) 2px, rgba(0,0,0,0.025) 4px
+  );
+}
+
+/* ── Top section ────────────────────────────────────────────── */
+.success-top {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  width: 100%;
+  max-width: 480px;
+  padding: 0 2rem;
+  margin-bottom: auto;
+  padding-top: 8vh;
+  animation: fadeIn 0.6s ease 0.3s both;
+}
+
+.success-badge {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: rgba(255,215,0,0.08);
+  border: 1px solid rgba(255,215,0,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+  margin: 0 auto 1.5rem;
+  animation: pulse-glow 2.5s ease infinite;
+}
+
+.success-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 1.25rem;
+}
+.success-divider-line {
+  flex: 1; height: 1px;
+}
+.success-divider-line.left  { background: linear-gradient(to right, transparent, rgba(255,215,0,0.3)); }
+.success-divider-line.right { background: linear-gradient(to left,  transparent, rgba(255,215,0,0.3)); }
+.success-divider-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.62rem; letter-spacing: 4px; color: #ffd700;
+}
+
+.success-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.4rem, 4vw, 1.9rem);
+  color: #e8e0c8;
+  margin: 0 0 0.6rem;
+  letter-spacing: 1px;
+  animation: fadeIn 0.5s ease 0.5s both;
+}
+
+.success-subtitle {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  color: #555;
+  margin: 0;
+  letter-spacing: 0.5px;
+  line-height: 1.6;
+  animation: fadeIn 0.5s ease 0.7s both;
+}
+
+/* ── Redirect notice ────────────────────────────────────────── */
+.success-redirect {
+  position: fixed;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  text-align: center;
+  animation: fadeIn 0.6s ease 2.5s both;
+  opacity: 0;
+}
+
+.success-redirect p {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.72rem;
+  color: #333;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.success-redirect-dot {
+  display: inline-block;
+  animation: blink-dot 1.2s step-end infinite;
+}
+@keyframes blink-dot {
+  0%, 100% { opacity: 1; } 50% { opacity: 0; }
+}

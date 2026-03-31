@@ -1,6 +1,7 @@
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  background: #0f172a;
-  color: #e5e7eb;
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
 }

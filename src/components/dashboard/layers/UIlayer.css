@@ -1,0 +1,118 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+/* ── Side panel ─────────────────────────────────────────────── */
+.ui-layer {
+  position: absolute;
+  top: 280px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  z-index: 1;
+  width: 170px;
+}
+
+/* ── Guild seal at top of panel ─────────────────────────────── */
+.ui-guild-seal {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.ui-seal-inner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8a6800, #c8a200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  box-shadow:
+    0 0 0 2px rgba(200,162,0,0.3),
+    0 4px 12px rgba(0,0,0,0.5);
+}
+
+/* ── Buttons ────────────────────────────────────────────────── */
+.ui-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg,
+    rgba(20, 14, 6, 0.88) 0%,
+    rgba(35, 22, 8, 0.85) 100%
+  );
+  border: 1px solid rgba(200,162,0,0.25);
+  border-bottom: none;
+  color: #d4b483;
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.ui-btn:first-of-type {
+  border-radius: 6px 6px 0 0;
+}
+
+.ui-btn:last-of-type {
+  border-bottom: 1px solid rgba(200,162,0,0.25);
+  border-radius: 0 0 6px 6px;
+}
+
+/* Subtle parchment shimmer on hover */
+.ui-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(200,162,0,0.08), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.ui-btn:hover::before { opacity: 1; }
+
+.ui-btn:hover {
+  border-color: rgba(200,162,0,0.5);
+  color: #ffd700;
+  box-shadow: inset 0 0 20px rgba(200,162,0,0.06);
+}
+
+.ui-btn:active {
+  transform: translateX(2px);
+}
+
+.ui-btn-icon {
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.ui-btn-text {
+  flex: 1;
+}
+
+.ui-btn-arrow {
+  color: rgba(200,162,0,0.4);
+  font-size: 1rem;
+  transition: transform 0.2s, color 0.2s;
+}
+
+.ui-btn:hover .ui-btn-arrow {
+  transform: translateX(3px);
+  color: #ffd700;
+}
+
+/* ── Divider between buttons ────────────────────────────────── */
+.ui-btn + .ui-btn::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 14px; right: 14px;
+  height: 1px;
+  background: rgba(200,162,0,0.12);
+}

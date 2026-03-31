@@ -1,0 +1,180 @@
+/* ══════════════════════════════════════════════════════════
+   DevPath RPG — Mission CSS Base
+   "The Adventurer's Codex" — Fantasy terminal aesthetic
+   ══════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&family=Share+Tech+Mono&display=swap');
+
+@font-face {
+  font-family: "BiroScript";
+  src: url("/fonts/Biro_Script.woff") format("woff");
+  font-display: swap;
+}
+
+:root {
+  /* ── Palette ── */
+  --gold:          #c8a020;
+  --gold-bright:   #ffd700;
+  --gold-dim:      rgba(200,160,32,0.28);
+  --gold-glow:     rgba(200,160,32,0.12);
+  --crimson:       #8b1a1a;
+  --crimson-glow:  rgba(139,26,26,0.2);
+  --arcane:        #4a2080;
+  --arcane-glow:   rgba(74,32,128,0.2);
+  --emerald:       #1a6b3a;
+  --emerald-glow:  rgba(26,107,58,0.2);
+
+  /* ── Backgrounds ── */
+  --bg-void:    #020208;
+  --bg-deep:    #05040f;
+  --bg-panel:   #0a0814;
+  --bg-card:    #0d0b1a;
+  --bg-inset:   #060512;
+  --bg-code:    #030210;
+
+  /* ── Borders ── */
+  --border:       rgba(200,160,32,0.18);
+  --border-md:    rgba(200,160,32,0.32);
+  --border-bright:rgba(200,160,32,0.55);
+  --border-faint: rgba(200,160,32,0.08);
+
+  /* ── Text ── */
+  --text:        #cfc0a0;
+  --text-bright: #e8d8b8;
+  --text-dim:    rgba(180,160,120,0.45);
+  --text-code:   #b8c8b0;
+
+  /* ── Typography ── */
+  --font-head: 'Cinzel', serif;
+  --font-deco: 'Cinzel Decorative', serif;
+  --font-body: 'Crimson Text', serif;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-sign: 'BiroScript', cursive;
+
+  /* ── Effects ── */
+  --shadow-gold: 0 0 20px rgba(200,160,32,0.15), 0 0 60px rgba(200,160,32,0.06);
+  --glow-green:  0 0 10px rgba(76,175,80,0.35), 0 0 30px rgba(76,175,80,0.12);
+}
+
+/* ── BASE ── */
+.ms-root {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% -5%,  rgba(200,160,32,0.06) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 15% 50%,  rgba(74,32,128,0.04)  0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 85% 60%,  rgba(26,107,58,0.03)  0%, transparent 50%),
+    linear-gradient(180deg, var(--bg-void) 0%, var(--bg-deep) 50%, var(--bg-void) 100%);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+}
+.ms-root * { box-sizing: border-box; }
+.ms-root ::-webkit-scrollbar       { width: 4px; height: 4px; }
+.ms-root ::-webkit-scrollbar-track { background: var(--bg-void); }
+.ms-root ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+/* ── ANIMATIONS ── */
+@keyframes msIn      { from { opacity:0; transform:translateY(18px) } to { opacity:1; transform:translateY(0) } }
+@keyframes msGlow    { 0%,100% { box-shadow: var(--shadow-gold) } 50% { box-shadow: 0 0 30px rgba(200,160,32,0.25), 0 0 80px rgba(200,160,32,0.1) } }
+@keyframes msPulse   { 0%,100% { opacity:1 } 50% { opacity:0.35 } }
+@keyframes msShimmer { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
+@keyframes msRuneIn  { from { opacity:0; letter-spacing:6px } to { opacity:1; letter-spacing:var(--ls) } }
+
+
+/* ══ StepperBar.css ════════════════════════════════════════ */
+
+.ms-stepper {
+  display: flex;
+  align-items: center;
+  padding: 1.6rem 2.5rem 0.5rem;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.ms-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 72px;
+}
+
+/* Circle */
+.ms-step__circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  border: 2px solid rgba(255,255,255,0.07);
+  background: rgba(5,4,15,0.8);
+  color: #444;
+  transition: all 0.4s;
+  position: relative;
+}
+/* Outer ring effect */
+.ms-step__circle::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  transition: all 0.4s;
+}
+
+.ms-step__circle--done {
+  background: radial-gradient(circle, rgba(30,80,35,0.8), rgba(10,40,15,0.9));
+  border-color: #4caf50;
+  color: #4caf50;
+  box-shadow: var(--glow-green), inset 0 0 12px rgba(76,175,80,0.1);
+  font-size: 0.9rem;
+}
+.ms-step__circle--done::after {
+  border-color: rgba(76,175,80,0.2);
+}
+
+.ms-step__circle--active {
+  background: radial-gradient(circle, rgba(60,45,10,0.9), rgba(20,15,3,0.95));
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+  box-shadow: var(--shadow-gold);
+  animation: msGlow 2.5s ease-in-out infinite;
+}
+.ms-step__circle--active::after {
+  border-color: var(--gold-dim);
+}
+
+/* Label */
+.ms-step__label {
+  font-family: var(--font-head);
+  font-size: 0.5rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #333;
+  transition: all 0.4s;
+}
+.ms-step__label--done   { color: rgba(76,175,80,0.7); }
+.ms-step__label--active { color: var(--gold); font-weight: 700; }
+
+/* Connector line */
+.ms-step__line {
+  flex: 1;
+  height: 1px;
+  margin-bottom: 26px;
+  background: rgba(255,255,255,0.04);
+  position: relative;
+  transition: all 0.6s;
+}
+.ms-step__line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(200,160,32,0.3), transparent);
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.ms-step__line--done {
+  background: linear-gradient(90deg, rgba(76,175,80,0.5), rgba(76,175,80,0.2));
+}

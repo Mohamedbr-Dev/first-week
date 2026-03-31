@@ -1,0 +1,179 @@
+/* ══════════════════════════════════════════════════════════
+   DevPath RPG — Mission CSS Base
+   "The Adventurer's Codex" — Fantasy terminal aesthetic
+   ══════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&family=Share+Tech+Mono&display=swap');
+
+@font-face {
+  font-family: "BiroScript";
+  src: url("/fonts/Biro_Script.woff") format("woff");
+  font-display: swap;
+}
+
+:root {
+  /* ── Palette ── */
+  --gold:          #c8a020;
+  --gold-bright:   #ffd700;
+  --gold-dim:      rgba(200,160,32,0.28);
+  --gold-glow:     rgba(200,160,32,0.12);
+  --crimson:       #8b1a1a;
+  --crimson-glow:  rgba(139,26,26,0.2);
+  --arcane:        #4a2080;
+  --arcane-glow:   rgba(74,32,128,0.2);
+  --emerald:       #1a6b3a;
+  --emerald-glow:  rgba(26,107,58,0.2);
+
+  /* ── Backgrounds ── */
+  --bg-void:    #020208;
+  --bg-deep:    #05040f;
+  --bg-panel:   #0a0814;
+  --bg-card:    #0d0b1a;
+  --bg-inset:   #060512;
+  --bg-code:    #030210;
+
+  /* ── Borders ── */
+  --border:       rgba(200,160,32,0.18);
+  --border-md:    rgba(200,160,32,0.32);
+  --border-bright:rgba(200,160,32,0.55);
+  --border-faint: rgba(200,160,32,0.08);
+
+  /* ── Text ── */
+  --text:        #cfc0a0;
+  --text-bright: #e8d8b8;
+  --text-dim:    rgba(180,160,120,0.45);
+  --text-code:   #b8c8b0;
+
+  /* ── Typography ── */
+  --font-head: 'Cinzel', serif;
+  --font-deco: 'Cinzel Decorative', serif;
+  --font-body: 'Crimson Text', serif;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-sign: 'BiroScript', cursive;
+
+  /* ── Effects ── */
+  --shadow-gold: 0 0 20px rgba(200,160,32,0.15), 0 0 60px rgba(200,160,32,0.06);
+  --glow-green:  0 0 10px rgba(76,175,80,0.35), 0 0 30px rgba(76,175,80,0.12);
+}
+
+/* ── BASE ── */
+.ms-root {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% -5%,  rgba(200,160,32,0.06) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 15% 50%,  rgba(74,32,128,0.04)  0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 85% 60%,  rgba(26,107,58,0.03)  0%, transparent 50%),
+    linear-gradient(180deg, var(--bg-void) 0%, var(--bg-deep) 50%, var(--bg-void) 100%);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+}
+.ms-root * { box-sizing: border-box; }
+.ms-root ::-webkit-scrollbar       { width: 4px; height: 4px; }
+.ms-root ::-webkit-scrollbar-track { background: var(--bg-void); }
+.ms-root ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+/* ── ANIMATIONS ── */
+@keyframes msIn      { from { opacity:0; transform:translateY(18px) } to { opacity:1; transform:translateY(0) } }
+@keyframes msGlow    { 0%,100% { box-shadow: var(--shadow-gold) } 50% { box-shadow: 0 0 30px rgba(200,160,32,0.25), 0 0 80px rgba(200,160,32,0.1) } }
+@keyframes msPulse   { 0%,100% { opacity:1 } 50% { opacity:0.35 } }
+@keyframes msShimmer { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
+@keyframes msRuneIn  { from { opacity:0; letter-spacing:6px } to { opacity:1; letter-spacing:var(--ls) } }
+
+
+/* ══ MissionTopBar.css ══════════════════════════════════════ */
+
+.ms-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  height: 58px;
+  background:
+    linear-gradient(90deg, rgba(200,160,32,0.04) 0%, rgba(5,4,15,0.96) 30%, rgba(5,4,15,0.96) 70%, rgba(200,160,32,0.04) 100%),
+    rgba(5,4,15,0.98);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(20px);
+}
+
+/* Gold line top */
+.ms-topbar::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--gold) 30%, var(--gold-bright) 50%, var(--gold) 70%, transparent 100%);
+  opacity: 0.5;
+}
+
+/* ── Back button ── */
+.ms-topbar__back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--gold);
+  font-family: var(--font-head);
+  font-size: 0.58rem;
+  letter-spacing: 2.5px;
+  padding: 7px 16px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-transform: uppercase;
+  position: relative;
+  overflow: hidden;
+}
+.ms-topbar__back::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--gold-glow), transparent);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.ms-topbar__back:hover { border-color: var(--border-md); color: var(--gold-bright); }
+.ms-topbar__back:hover::before { opacity: 1; }
+
+/* ── Center ── */
+.ms-topbar__center { text-align: center; }
+
+.ms-topbar__title {
+  font-family: var(--font-head);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  letter-spacing: 0.5px;
+  text-shadow: 0 0 20px rgba(255,215,0,0.3);
+}
+.ms-topbar__system {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--text-dim);
+  letter-spacing: 1.5px;
+  margin-top: 2px;
+}
+
+/* ── Badges ── */
+.ms-topbar__badges { display: flex; gap: 8px; align-items: center; }
+
+.ms-badge {
+  font-family: var(--font-head);
+  font-size: 0.56rem;
+  letter-spacing: 2px;
+  padding: 5px 13px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  background: var(--gold-glow);
+  color: var(--gold);
+}
+.ms-badge--priority { font-weight: 700; letter-spacing: 2.5px; }
+.ms-priority--CRITICAL { background:rgba(255,68,68,0.1);  color:#ff5555; border-color:rgba(255,68,68,0.35); }
+.ms-priority--HIGH     { background:rgba(255,136,0,0.1);  color:#ff8800; border-color:rgba(255,136,0,0.35); }
+.ms-priority--MEDIUM   { background:rgba(200,160,32,0.1); color:var(--gold); border-color:var(--border-md); }
+.ms-priority--LOW      { background:rgba(100,200,100,0.08); color:#66bb66; border-color:rgba(100,200,100,0.3); }
