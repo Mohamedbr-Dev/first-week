@@ -41,7 +41,9 @@ describe('كلفة الوقت', () => {
   })
 
   test('ROLLBACK يكلف 5', () => {
-    const w = play(start(), deploy('m1', true), goodReview)
+    // m1 has exploded and is open again, so the rollback does not fast-forward the day.
+    const w = play(start(), deploy('m1', false), goodReview, ...times(4, ask('m3')), run('m3'))
+    expect(status(w, 'm1')).toBe('open')
     expect(reduce(w, { type: 'ROLLBACK', missionId: 'm3' }).minutes).toBe(w.minutes + 5)
   })
 

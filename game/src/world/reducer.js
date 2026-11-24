@@ -1,0 +1,184 @@
+import * as rules from './rules.js'
+
+const clamp = (n) => Math.max(0, Math.min(100, n))
+
+const score = (world, { trust, satisfaction }) => ({
+  ...world,
+  trust: clamp(world.trust + trust),
+  satisfaction: clamp(world.satisfaction + satisfaction),
+})
+
+const log = (world, type, missionId, extra) => ({
+  ...world,
+  events: [...world.events, { at: world.minutes, type, missionId, ...extra }],
+})
+
+const patch = (world, id, change) => ({
+  ...world,
+  missions: { ...world.missions, [id]: { ...world.missions[id], ...change } },
+})
+
+const entries = (world) => Object.entries(world.missions)
+const isOpen = (world) => entries(world).some(([, m]) => m.status === 'open')
+const isCode = (mission) => mission.kind !== 'pr'
+
+function open(world, kind) {
+  const [id, mission] = entries(world).find(([, m]) => m.kind === kind) ?? []
+  if (mission?.status !== 'locked') return world
+  return log(patch(world, id, { status: 'open', openedAt: world.minutes }), 'ticket-opened', id)
+}
+
+export function newDay({ seed, missions }) {
+  const world = {
+    version: 1,
+    seed,
+    minutes: rules.DAY_START,
+    trust: rules.START_TRUST,
+    satisfaction: rules.START_SATISFACTION,
+    level: null,
+    phase: 'work',
+    missions: Object.fromEntries(
+      missions.map(({ id, kind, files }) => [
+        id,
+        { kind, status: 'locked', files, hintsUsed: 0, deploys: 0, exploded: false, openedAt: null },
+      ]),
+    ),
+    pending: [],
+    events: [],
+  }
+  return open(log(world, 'day-start', null), 'bug')
+}
+
+export const levelAfterFirst = ({ healthy, hintsUsed }) => (healthy && hintsUsed === 0 ? 'solo' : 'support')
+
+/** Lands one delayed result: thanks, an explosion, or a bounced review. */
+function settle(world, { missionId, good, bounced, falseMarks }) {
+  const { kind } = world.missions[missionId]
+  for (let i = 0; i < falseMarks; i++) world = score(world, rules.FALSE_MARK)
+  if (falseMarks) world = log(world, 'false-marks', missionId)
+
+  if (good) return log(score(patch(world, missionId, { status: 'solved' }), rules.GOOD[kind]), 'good', missionId)
+
+  const reopened = { status: 'open', openedAt: world.minutes }
+  if (bounced) return log(score(patch(world, missionId, reopened), rules.BOUNCED), 'bounced', missionId)
+  return log(score(patch(world, missionId, { ...reopened, exploded: true }), rules.BAD[kind]), 'explosion', missionId)
+}
+
+function settleWhere(world, isDue) {
+  const due = world.pending.filter(isDue)
+  return due.reduce(settle, { ...world, pending: world.pending.filter((p) => !isDue(p)) })
+}
+
+function endDay(world) {
+  world = settleWhere(world, () => true)
+  for (const [id, mission] of entries(world)) {
+    if (mission.status === 'open' || mission.status === 'locked')
+      world = score(patch(world, id, { status: 'unfinished' }), rules.UNFINISHED)
+  }
+  return { ...log(world, 'day-end', null), phase: 'summary' }
+}
+
+function drainIncident(world) {
+  const { every } = rules.INCIDENT_DRAIN
+  for (const [id, m] of entries(world)) {
+    const elapsed = world.minutes - m.openedAt
+    if (m.kind === 'incident' && m.status === 'open' && elapsed > 0 && elapsed % every === 0)
+      world = log(score(world, rules.INCIDENT_DRAIN), 'drain', id)
+  }
+  return world
+}
+
+function advance(world, minutes) {
+  for (let i = 0; i < minutes && world.phase === 'work'; i++) {
+    world = { ...world, minutes: world.minutes + 1 }
+    world = drainIncident(settleWhere(world, (p) => p.at <= world.minutes))
+    if (world.minutes >= rules.DAY_END) world = endDay(world)
+  }
+  return world
+}
+
+/** With nothing left to do, skip to the next news; with no news left, end the day. */
+function fastForward(world) {
+  while (world.phase === 'work' && !isOpen(world)) {
+    if (!world.pending.length) return endDay(world)
+    world = advance(world, Math.min(...world.pending.map((p) => p.at)) - world.minutes)
+  }
+  return world
+}
+
+const schedule = (world, cost, outcome) => ({
+  ...world,
+  pending: [...world.pending, { at: world.minutes + cost + rules.OUTCOME_DELAY, falseMarks: 0, ...outcome }],
+})
+
+const handlers = {
+  EDIT(world, mission, { missionId, file, source }) {
+    if (!isCode(mission)) return world
+    return patch(world, missionId, { files: { ...mission.files, [file]: source } })
+  },
+
+  RUN(world, mission, { missionId }) {
+    if (!isCode(mission)) return world
+    return advance(log(world, 'ran', missionId), rules.COST.RUN)
+  },
+
+  ASK(world, mission, { missionId }) {
+    if (mission.hintsUsed >= rules.MAX_HINTS) return world
+    const asked = patch(world, missionId, { hintsUsed: mission.hintsUsed + 1 })
+    return advance(log(asked, 'asked', missionId, { hint: mission.hintsUsed }), rules.COST.ASK)
+  },
+
+  DEPLOY(world, mission, { missionId, healthy }) {
+    if (!isCode(mission)) return world
+    world = schedule(world, rules.COST.DEPLOY, { missionId, good: healthy })
+    world = patch(world, missionId, { status: 'deployed', deploys: mission.deploys + 1 })
+    return open(advance(log(world, 'deployed', missionId), rules.COST.DEPLOY), 'pr')
+  },
+
+  REVIEW(world, mission, { missionId, verdict, score: result }) {
+    if (isCode(mission)) return world
+    world = schedule(world, rules.COST.REVIEW, {
+      missionId,
+      good: result.outcome === 'good',
+      bounced: result.outcome !== 'good' && verdict !== 'approve',
+      falseMarks: result.falseMarks,
+    })
+    world = patch(world, missionId, { status: 'deployed', deploys: mission.deploys + 1 })
+    return open(advance(log(world, 'reviewed', missionId, { verdict }), rules.COST.REVIEW), 'incident')
+  },
+
+  ROLLBACK(world, mission, { missionId }) {
+    if (mission.kind !== 'incident') return world
+    world = score(patch(world, missionId, { status: 'rolled-back' }), rules.ROLLBACK)
+    return advance(log(world, 'rollback', missionId), rules.COST.ROLLBACK)
+  },
+}
+
+function setLevel(world, { level, missions }) {
+  if (world.level) return world
+  const replaced = missions
+    .filter(({ id }) => world.missions[id]?.status === 'locked')
+    .reduce((w, { id, files }) => patch(w, id, { files }), world)
+  return { ...replaced, level }
+}
+
+/** Pure. Returns the very same object when the action has no effect. */
+export function reduce(world, action) {
+  if (world.phase !== 'work') return world
+  if (action.type === 'END_DAY') return endDay(world)
+  if (action.type === 'SET_LEVEL') return setLevel(world, action)
+
+  const mission = world.missions[action.missionId]
+  const handler = handlers[action.type]
+  if (!handler || mission?.status !== 'open') return world
+  const next = handler(world, mission, action)
+  return next === world ? world : fastForward(next)
+}
+
+export function summaryOf(world) {
+  const ids = entries(world).map(([id]) => id)
+  const broken = ids.filter((id) => world.missions[id].exploded)
+  const saved = ids.filter((id) => ['solved', 'rolled-back'].includes(world.missions[id].status))
+  const firstExplosion = world.events.find((e) => e.type === 'explosion')?.missionId
+  return { broken, saved, lessonFrom: firstExplosion ?? saved[0] ?? null }
+}
