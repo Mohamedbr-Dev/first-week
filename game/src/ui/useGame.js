@@ -1,0 +1,141 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { hiddenChecks, visibleChecks } from '../content/checks.js'
+import { scoreReview } from '../engine/review.js'
+import { runInBrowser } from '../runner/browserRun.js'
+import { levelAfterFirst, newDay, reduce } from '../world/reducer.js'
+import { BACKUP_KEY, SAVE_KEY, importSave, loadWorld, saveWorld } from '../world/save.js'
+import { buildMissions, randomSeed } from './day.js'
+
+function getStorage() {
+  try {
+    return window.localStorage
+  } catch {
+    return null
+  }
+}
+
+const freshDay = (seed) => newDay({ seed, missions: buildMissions(seed) })
+
+/** First state: the saved day, unless the link asks for another seed. */
+function init(storage) {
+  const wanted = new URLSearchParams(location.search).get('seed')
+  const { world, problem } = loadWorld(storage)
+  if (world && (!wanted || wanted === world.seed)) return { world, problem }
+
+  if (world) {
+    try {
+      storage.setItem(BACKUP_KEY, JSON.stringify(world))
+    } catch {
+      // A full disk must not stop the player from opening a link.
+    }
+  }
+  return { world: freshDay(wanted || randomSeed()), problem }
+}
+
+const forgetSeedInUrl = () => history.replaceState(null, '', location.pathname)
+
+export function useGame() {
+  const storage = useMemo(getStorage, [])
+  const [first] = useState(() => init(storage))
+  const [world, setWorld] = useState(first.world)
+  const [problem, setProblem] = useState(first.problem)
+  const [otherTab, setOtherTab] = useState(false)
+  const [busy, setBusy] = useState(false)
+  // Changes whenever a different day is loaded, so the screens reset with it.
+  const [dayKey, setDayKey] = useState(0)
+  const busyRef = useRef(false)
+
+  const missions = useMemo(() => buildMissions(world.seed, world.level), [world.seed, world.level])
+  const dispatch = useCallback((action) => setWorld((current) => reduce(current, action)), [])
+
+  useEffect(() => {
+    if (!otherTab && !saveWorld(storage, world)) setProblem('unavailable')
+  }, [world, otherTab, storage])
+
+  useEffect(() => {
+    const onStorage = (event) => {
+      if (event.key === SAVE_KEY || event.key === null) setOtherTab(true)
+    }
+    addEventListener('storage', onStorage)
+    return () => removeEventListener('storage', onStorage)
+  }, [])
+
+  /** One job at a time: a double click must not cost twice. */
+  const exclusive = async (job) => {
+    if (busyRef.current) return null
+    busyRef.current = true
+    setBusy(true)
+    try {
+      return await job()
+    } finally {
+      busyRef.current = false
+      setBusy(false)
+    }
+  }
+
+  const run = (missionId, snippet) =>
+    exclusive(async () => {
+      const { files } = world.missions[missionId]
+      const result = await runInBrowser(snippet === undefined ? { files, checks: visibleChecks } : { files, snippet })
+      if (result.status === 'done')
+        dispatch({ type: 'RUN', missionId, passed: result.checks.every((c) => c.status === 'pass') })
+      return result
+    })
+
+  const deploy = (missionId) =>
+    exclusive(async () => {
+      const { files, hintsUsed } = world.missions[missionId]
+      const result = await runInBrowser({ files, checks: [...visibleChecks, ...hiddenChecks] })
+      if (result.status !== 'done') return result
+
+      const healthy = result.checks.every((c) => c.status === 'pass')
+      if (missionId === 'm1' && !world.level) {
+        const level = levelAfterFirst({ healthy, hintsUsed })
+        dispatch({ type: 'SET_LEVEL', level, missions: buildMissions(world.seed, level) })
+      }
+      dispatch({ type: 'DEPLOY', missionId, healthy })
+      return null
+    })
+
+  const review = (mission, marked, verdict) =>
+    dispatch({
+      type: 'REVIEW',
+      missionId: mission.id,
+      verdict,
+      score: scoreReview({ faulty: mission.faultyLines, marked, verdict }),
+    })
+
+  const load = (next) => {
+    setWorld(next)
+    setDayKey((key) => key + 1)
+  }
+
+  return {
+    world,
+    missions,
+    dayKey,
+    busy,
+    problem,
+    otherTab,
+    dispatch,
+    run,
+    deploy,
+    review,
+    replay: () => load(freshDay(world.seed)),
+    nextDay: () => {
+      forgetSeedInUrl()
+      load(freshDay(randomSeed()))
+    },
+    /** Returns false when the text is not a valid save. */
+    restore: (text) => {
+      try {
+        const next = importSave(text)
+        forgetSeedInUrl()
+        load(next)
+        return true
+      } catch {
+        return false
+      }
+    },
+  }
+}

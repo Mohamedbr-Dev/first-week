@@ -37,7 +37,7 @@ export function runInBrowser({ files, checks, snippet, timeoutMs = 1500 }) {
   if (syntax) return Promise.resolve({ status: 'syntax-error', checks: [], logs: [], syntax })
 
   return new Promise((resolve) => {
-    const id = crypto.randomUUID()
+    const id = Math.random() // randomUUID needs https; a test link may be plain http
     const logs = []
     const frame = document.createElement('iframe')
     frame.setAttribute('sandbox', 'allow-scripts')

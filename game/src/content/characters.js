@@ -1,5 +1,5 @@
 export const characters = {
-  salma: { name: 'سلمى', role: 'قائدة الفريق', avatar: '🧉' },
+  salma: { name: 'سلمى', role: 'قائدة الفريق', avatar: '☕' },
   yassine: { name: 'ياسين', role: 'دعم العملاء', avatar: '🎧' },
 }
 
