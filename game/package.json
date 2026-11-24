@@ -11,7 +11,12 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "missions": "node scripts/buildMissions.js",
+    "predev": "npm run missions",
+    "prebuild": "npm run missions",
+    "pretest": "npm run missions",
+    "pree2e": "npm run missions"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.1",
