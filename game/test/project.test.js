@@ -1,0 +1,40 @@
+import { expect, test } from 'vitest'
+import { hiddenChecks, visibleChecks } from '../src/content/checks.js'
+import { projectFiles } from '../src/content/project/index.js'
+import { runInNode } from '../src/runner/nodeRun.js'
+
+test('ثمانية ملفات بنهايات أسطر LF', () => {
+  expect(Object.keys(projectFiles).sort()).toEqual(
+    ['cart', 'discount', 'money', 'orders', 'payment', 'retry', 'shipping', 'stock'].map((n) => `${n}.js`),
+  )
+  expect(Object.values(projectFiles).join('')).not.toContain('\r')
+})
+
+test('كل الفحوص تنجح على الكود السليم', async () => {
+  const r = await runInNode({ files: projectFiles, checks: [...visibleChecks, ...hiddenChecks] })
+  expect(r.checks.filter((c) => c.status !== 'pass')).toEqual([])
+  expect(r.status).toBe('done')
+})
+
+test('معرفات فريدة وأسماء عربية غير فارغة', () => {
+  const all = [...visibleChecks, ...hiddenChecks]
+  expect(new Set(all.map((c) => c.id)).size).toBe(all.length)
+  for (const c of all) expect(c.name).toMatch(/[؀-ۿ]/)
+})
+
+test('لكل ملف فحص ظاهر', () => {
+  for (const file of Object.keys(projectFiles))
+    expect(visibleChecks.some((c) => c.source.includes(`./${file}`)), file).toBe(true)
+})
+
+test('الفحوص الخفية الإلزامية موجودة', () =>
+  expect(hiddenChecks.map((c) => c.id)).toEqual(
+    expect.arrayContaining([
+      'discount-original-untouched',
+      'add-original-untouched',
+      'free-from-zero',
+      'qty-zero-removes',
+      'declined-not-paid',
+      'no-double-charge',
+    ]),
+  ))

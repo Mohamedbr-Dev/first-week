@@ -1,0 +1,148 @@
+// Visible checks cover the happy path only: the team's suite is incomplete on purpose.
+export const visibleChecks = [
+  {
+    id: 'round',
+    name: 'التقريب لخانتين',
+    source: `assert.equal(require('./money.js').round2(10.126), 10.13)`,
+  },
+  {
+    id: 'subtotal',
+    name: 'مجموع السلة',
+    source: `const { addItem, subtotal } = require('./cart.js')
+let cart = { items: [] }
+cart = addItem(cart, { id: 'tea', name: 'Tea', price: 4.5, qty: 2 })
+cart = addItem(cart, { id: 'bread', name: 'Bread', price: 1.2, qty: 1 })
+assert.equal(subtotal(cart), 10.2)`,
+  },
+  {
+    id: 'qty',
+    name: 'تغيير الكمية',
+    source: `const { setQty } = require('./cart.js')
+const cart = setQty({ items: [{ id: 'tea', price: 4, qty: 1 }] }, 'tea', 3)
+assert.equal(cart.items[0].qty, 3)`,
+  },
+  {
+    id: 'discount',
+    name: 'خصم 10% على السعر',
+    source: `const { applyDiscount } = require('./discount.js')
+const cart = applyDiscount({ items: [{ id: 'tea', price: 20, qty: 1 }] }, 10)
+assert.equal(cart.items[0].price, 18)`,
+  },
+  {
+    id: 'shipping',
+    name: 'التوصيل مجاني من 50',
+    source: `const { shippingFee } = require('./shipping.js')
+assert.equal(shippingFee(49), 7)
+assert.equal(shippingFee(50), 0)
+assert.equal(shippingFee(30, { freeFrom: 20 }), 0)`,
+  },
+  {
+    id: 'stock',
+    name: 'حجز المخزون',
+    source: `const { reserve } = require('./stock.js')
+assert.equal(reserve({ tea: 5 }, 'tea', 2).tea, 3)`,
+  },
+  {
+    id: 'retry',
+    name: 'إعادة المحاولة بعد فشل',
+    source: `const { withRetry } = require('./retry.js')
+let calls = 0
+const result = await withRetry(async () => { if (++calls < 2) throw new Error('network'); return 'ok' }, 3)
+assert.equal(result, 'ok')`,
+  },
+  {
+    id: 'charge',
+    name: 'تحصيل طلب',
+    source: `const { chargeOnce } = require('./payment.js')
+const result = await chargeOnce({ id: 'o1', total: 12 }, { charge: async () => 'r1' }, new Set())
+assert.equal(result.receipt, 'r1')`,
+  },
+  {
+    id: 'order',
+    name: 'طلب مدفوع',
+    source: `const { placeOrder } = require('./orders.js')
+const order = await placeOrder({ id: 'o1', total: 12 }, { gateway: { charge: async () => 'r1' }, ledger: new Set() })
+assert.equal(order.status, 'paid')`,
+  },
+]
+
+export const hiddenChecks = [
+  {
+    id: 'discount-original-untouched',
+    name: 'الخصم لا يغيّر السلة الأصلية',
+    source: `const { applyDiscount } = require('./discount.js')
+const cart = { items: [{ id: 'tea', price: 20, qty: 1 }] }
+assert.equal(applyDiscount(cart, 10).items[0].price, 18)
+assert.equal(applyDiscount(cart, 10).items[0].price, 18)
+assert.equal(cart.items[0].price, 20)`,
+  },
+  {
+    id: 'add-original-untouched',
+    name: 'الإضافة لا تغيّر السلة الأصلية',
+    source: `const { addItem } = require('./cart.js')
+const empty = { items: [] }
+const first = addItem(empty, { id: 'tea', price: 4, qty: 1 })
+const second = addItem(empty, { id: 'bread', price: 1, qty: 1 })
+assert.equal(empty.items.length, 0)
+assert.deepEqual(first.items.map((i) => i.id), ['tea'])
+assert.deepEqual(second.items.map((i) => i.id), ['bread'])`,
+  },
+  {
+    id: 'add-same-item',
+    name: 'إضافة الصنف نفسه تجمع الكمية',
+    source: `const { addItem } = require('./cart.js')
+const cart = addItem({ items: [{ id: 'tea', price: 4, qty: 1 }] }, { id: 'tea', price: 4, qty: 2 })
+assert.deepEqual(cart.items.map((i) => i.qty), [3])`,
+  },
+  {
+    id: 'free-from-zero',
+    name: 'حد صفر يعني توصيلًا مجانيًا دائمًا',
+    source: `const { shippingFee } = require('./shipping.js')
+assert.equal(shippingFee(5, { freeFrom: 0 }), 0)
+assert.equal(shippingFee(5), 7)`,
+  },
+  {
+    id: 'qty-zero-removes',
+    name: 'الكمية صفر تحذف الصنف',
+    source: `const { setQty } = require('./cart.js')
+const cart = { items: [{ id: 'tea', price: 4, qty: 2 }] }
+assert.equal(setQty(cart, 'tea', 0).items.length, 0)
+assert.equal(setQty(cart, 'tea', undefined).items[0].qty, 1)`,
+  },
+  {
+    id: 'declined-not-paid',
+    name: 'بطاقة مرفوضة لا تعني طلبًا مدفوعًا',
+    source: `const { placeOrder } = require('./orders.js')
+const gateway = { charge: async () => { throw new Error('card declined') } }
+await assert.rejects(placeOrder({ id: 'o1', total: 12 }, { gateway, ledger: new Set() }))`,
+  },
+  {
+    id: 'no-double-charge',
+    name: 'الطلب نفسه لا يُحصّل مرتين',
+    source: `const { chargeOnce } = require('./payment.js')
+let charges = 0
+const gateway = { charge: async () => { charges++; return 'r' } }
+const ledger = new Set()
+await chargeOnce({ id: 'o1', total: 12 }, gateway, ledger)
+await chargeOnce({ id: 'o1', total: 12 }, gateway, ledger)
+assert.equal(charges, 1)
+await chargeOnce({ id: 'o2', total: 5 }, gateway, ledger)
+assert.equal(charges, 2)`,
+  },
+  {
+    id: 'out-of-stock',
+    name: 'لا حجز فوق المتوفر',
+    source: `const { reserve } = require('./stock.js')
+let message = 'no error'
+try { reserve({ tea: 1 }, 'tea', 2) } catch (error) { message = error.message }
+assert.equal(message, 'out of stock')`,
+  },
+  {
+    id: 'retry-gives-up',
+    name: 'إعادة المحاولة تستسلم في النهاية',
+    source: `const { withRetry } = require('./retry.js')
+let calls = 0
+await assert.rejects(withRetry(async () => { calls++; throw new Error('down') }, 3))
+assert.equal(calls, 3)`,
+  },
+]
