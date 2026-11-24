@@ -10,6 +10,10 @@ addEventListener('unhandledrejection', (event) => {
   event.preventDefault()
   onLog('Unhandled rejection: ' + __host.show(event.reason))
 })
+addEventListener('error', (event) => {
+  event.preventDefault()
+  onLog(event.error ? 'Uncaught ' + __host.show(event.error) : event.message)
+})
 onmessage = async ({ data }) => postMessage({ checks: await __host.runJob(data, onLog) })
 postMessage({ ready: true })`
 

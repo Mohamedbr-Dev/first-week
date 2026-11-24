@@ -188,8 +188,6 @@ body {
 .check--fail .check__mark { color: var(--bad); }
 .check code { flex-basis: 100%; overflow-wrap: anywhere; }
 code, .output { font: 13px/1.6 var(--mono); }
-/* Ligatures would draw >= and === as symbols a learner cannot type. */
-code, .output, .review, .files__tab, .editor .cm-scroller { font-variant-ligatures: none; }
 .check code, .problem__detail { display: block; padding: 2px 8px; background: var(--bad-bg); border-radius: 4px; text-align: left; }
 .all-passed { color: var(--good); font-weight: 600; }
 .problem { color: var(--bad); font-weight: 600; }
@@ -235,6 +233,11 @@ button.review__row:hover:not(:disabled) { background: #fdeec7; }
 .lesson { padding: 18px; border: 2px solid var(--teal); border-radius: 10px; background: var(--card); }
 .lesson p { font-size: 18px; font-weight: 600; }
 .summary__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Ligatures would draw >= and === as symbols a learner cannot type. */
+code, .output, .review, .review__row, .files__tab, .editor .cm-scroller { font-variant-ligatures: none; }
+
+.summary__news { display: grid; gap: 12px; }
 
 @media (max-width: 899px) {
   #root { block-size: auto; min-block-size: 100dvh; }

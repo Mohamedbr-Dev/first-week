@@ -19,6 +19,7 @@ export function generateDay({ seed, level, sites, patterns, stories, files }) {
       siteId: site.id,
       kind,
       difficulty,
+      symptomCheckId: site.symptomCheckId,
       files: broken.files,
       faultyLines: broken.faultyLines,
       story: stories[site.id],

@@ -52,7 +52,7 @@ export function newDay({ seed, missions }) {
 export const levelAfterFirst = ({ healthy, hintsUsed }) => (healthy && hintsUsed === 0 ? 'solo' : 'support')
 
 /** Lands one delayed result: thanks, an explosion, or a bounced review. */
-function settle(world, { missionId, good, bounced, falseMarks }) {
+function settle(world, { missionId, good, bounced, caught, cause, falseMarks }) {
   const { kind } = world.missions[missionId]
   for (let i = 0; i < falseMarks; i++) world = score(world, rules.FALSE_MARK)
   if (falseMarks) world = log(world, 'false-marks', missionId)
@@ -60,8 +60,9 @@ function settle(world, { missionId, good, bounced, falseMarks }) {
   if (good) return log(score(patch(world, missionId, { status: 'solved' }), rules.GOOD[kind]), 'good', missionId)
 
   const reopened = { status: 'open', openedAt: world.minutes }
-  if (bounced) return log(score(patch(world, missionId, reopened), rules.BOUNCED), 'bounced', missionId)
-  return log(score(patch(world, missionId, { ...reopened, exploded: true }), rules.BAD[kind]), 'explosion', missionId)
+  if (bounced) return log(score(patch(world, missionId, reopened), rules.BOUNCED), 'bounced', missionId, { caught })
+  const exploded = patch(world, missionId, { ...reopened, exploded: true, cause })
+  return log(score(exploded, rules.BAD[kind]), 'explosion', missionId, { cause })
 }
 
 function settleWhere(world, isDue) {
@@ -71,11 +72,9 @@ function settleWhere(world, isDue) {
 
 function endDay(world) {
   world = settleWhere(world, () => true)
-  for (const [id, mission] of entries(world)) {
-    if (mission.status === 'open' || mission.status === 'locked')
-      world = score(patch(world, id, { status: 'unfinished' }), rules.UNFINISHED)
-  }
-  return { ...log(world, 'day-end', null), phase: 'summary' }
+  const left = entries(world).filter(([, m]) => m.status === 'open' || m.status === 'locked')
+  for (const [id] of left) world = score(patch(world, id, { status: 'unfinished' }), rules.UNFINISHED)
+  return { ...log(world, 'day-end', null, { unfinished: left.length }), phase: 'summary' }
 }
 
 function drainIncident(world) {
@@ -128,9 +127,13 @@ const handlers = {
     return advance(log(asked, 'asked', missionId, { hint: mission.hintsUsed }), rules.COST.ASK)
   },
 
-  DEPLOY(world, mission, { missionId, healthy }) {
+  DEPLOY(world, mission, { missionId, healthy, cause = 'symptom', check }) {
     if (!isCode(mission)) return world
-    world = schedule(world, rules.COST.DEPLOY, { missionId, good: healthy })
+    world = schedule(world, rules.COST.DEPLOY, {
+      missionId,
+      good: healthy,
+      cause: check === undefined ? { type: cause } : { type: cause, check },
+    })
     world = patch(world, missionId, { status: 'deployed', deploys: mission.deploys + 1 })
     return open(advance(log(world, 'deployed', missionId), rules.COST.DEPLOY), 'pr')
   },
@@ -141,6 +144,8 @@ const handlers = {
       missionId,
       good: result.outcome === 'good',
       bounced: result.outcome !== 'good' && verdict !== 'approve',
+      caught: result.caught,
+      cause: { type: 'approved' },
       falseMarks: result.falseMarks,
     })
     world = patch(world, missionId, { status: 'deployed', deploys: mission.deploys + 1 })
@@ -179,6 +184,7 @@ export function summaryOf(world) {
   const ids = entries(world).map(([id]) => id)
   const broken = ids.filter((id) => world.missions[id].exploded)
   const saved = ids.filter((id) => ['solved', 'rolled-back'].includes(world.missions[id].status))
+  const unfinished = ids.filter((id) => world.missions[id].status === 'unfinished')
   const firstExplosion = world.events.find((e) => e.type === 'explosion')?.missionId
-  return { broken, saved, lessonFrom: firstExplosion ?? saved[0] ?? null }
+  return { broken, saved, unfinished, lessonFrom: firstExplosion ?? saved[0] ?? null }
 }

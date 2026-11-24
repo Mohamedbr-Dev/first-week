@@ -8,6 +8,14 @@ const Cost = ({ minutes }) => (
   <span className="cost" aria-hidden="true">{copy.minutes(minutes)}</span>
 )
 
+// The second half of a double click, or a held key, must not act (and cost) again.
+const ignoreRepeatClick = (event) => {
+  if (event.detail > 1) event.stopPropagation()
+}
+const ignoreHeldKey = (event) => {
+  if (event.repeat && event.key === 'Enter') event.preventDefault()
+}
+
 function Closed({ mission, state, next, onNext }) {
   const isReview = mission.kind === 'pr'
   const title = {
@@ -80,10 +88,10 @@ export function TicketPanel(props) {
         <div className="label__barcode" aria-hidden="true" />
       </div>
 
-      {open && state.exploded && <p className="problem" role="alert">💥 {copy.explodedNote}</p>}
+      {open && state.exploded && <p className="problem" role="alert">💥 {copy.causeNote[state.cause?.type ?? 'symptom'](state.cause?.check)}</p>}
 
       {open ? (
-        <div className="actions">
+        <div className="actions" onClickCapture={ignoreRepeatClick} onKeyDownCapture={ignoreHeldKey}>
           {mission.kind === 'pr' ? <ReviewActions {...props} /> : <CodeActions {...props} />}
           <button className="button button--ask" disabled={busy || state.hintsUsed >= MAX_HINTS} onClick={onAsk}>
             {state.hintsUsed >= MAX_HINTS ? (

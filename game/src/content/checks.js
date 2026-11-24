@@ -114,19 +114,20 @@ assert.equal(setQty(cart, 'tea', undefined).items[0].qty, 1)`,
     name: 'بطاقة مرفوضة لا تعني طلبًا مدفوعًا',
     source: `const { placeOrder } = require('./orders.js')
 const gateway = { charge: async () => { throw new Error('card declined') } }
-await assert.rejects(placeOrder({ id: 'o1', total: 12 }, { gateway, ledger: new Set() }))`,
+let order
+try { order = await placeOrder({ id: 'o1', total: 12 }, { gateway, ledger: new Set() }) } catch { order = null }
+assert.ok(order?.status !== 'paid')`,
   },
   {
     id: 'no-double-charge',
     name: 'الطلب نفسه لا يُحصّل مرتين',
-    source: `const { chargeOnce } = require('./payment.js')
+    source: `const { placeOrder } = require('./orders.js')
 let charges = 0
-const gateway = { charge: async () => { charges++; return 'r' } }
-const ledger = new Set()
-await chargeOnce({ id: 'o1', total: 12 }, gateway, ledger)
-await chargeOnce({ id: 'o1', total: 12 }, gateway, ledger)
+const deps = { gateway: { charge: async () => { charges++; return 'r' } }, ledger: new Set() }
+await placeOrder({ id: 'o1', total: 12 }, deps)
+try { await placeOrder({ id: 'o1', total: 12 }, deps) } catch { /* refusing the repeat is fine too */ }
 assert.equal(charges, 1)
-await chargeOnce({ id: 'o2', total: 5 }, gateway, ledger)
+await placeOrder({ id: 'o2', total: 5 }, deps)
 assert.equal(charges, 2)`,
   },
   {

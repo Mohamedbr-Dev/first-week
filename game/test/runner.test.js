@@ -55,7 +55,7 @@ test('حد السجل 200', async () =>
   expect((await run({ snippet: 'for(let i=0;i<5000;i++)console.log(i)' })).logs.length).toBe(200))
 
 test('الكائنات تُطبع بشكل مقروء', async () =>
-  expect((await run({ snippet: 'console.log({a:[1,undefined]}, "س", undefined)' })).logs[0]).toBe('{"a":[1,null]} س undefined'))
+  expect((await run({ snippet: 'console.log({a:[1,undefined]}, "س", undefined)' })).logs[0]).toBe('{ a: [1, undefined] } س undefined'))
 
 test('الخطأ النحوي بسطره', async () => {
   const r = await run({ files: { 'a.js': 'const x = 1\nconst y = ;' }, checks: [] })

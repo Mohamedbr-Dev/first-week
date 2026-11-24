@@ -30,7 +30,9 @@ export function Desk({ game }) {
     setPane('ticket')
   }
   const show = (source, run) => {
-    if (run) setResults((all) => ({ ...all, [selectedId]: { source, run } }))
+    if (!run) return
+    setResults((all) => ({ ...all, [selectedId]: { source, run } }))
+    setPane('code') // on a narrow screen the results live in another pane
   }
   const run = async () => {
     if (state.status !== 'open') return // Ctrl+Enter in a closed mission

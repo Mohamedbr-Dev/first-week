@@ -104,7 +104,7 @@ test('النشر بلا إصلاح صامت ثم ينفجر', async ({ page }) =
   await expect(ticket(page, 'm1')).toContainText(copy.status.open)
   expect(await meter(page, copy.trust)).toBe(52)
   await ticket(page, 'm1').click()
-  await expect(page.getByText(copy.explodedNote)).toBeVisible()
+  await expect(page.getByText(copy.causeNote.symptom())).toBeVisible()
   expect(problems).toEqual([])
 })
 

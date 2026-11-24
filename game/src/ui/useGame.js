@@ -25,8 +25,9 @@ function init(storage) {
   if (world) {
     try {
       storage.setItem(BACKUP_KEY, JSON.stringify(world))
+      return { world: freshDay(wanted), problem: 'replaced' }
     } catch {
-      // A full disk must not stop the player from opening a link.
+      return { world, problem } // no room for a backup: keep the day in progress
     }
   }
   return { world: freshDay(wanted || randomSeed()), problem }
@@ -47,6 +48,9 @@ export function useGame() {
 
   const missions = useMemo(() => buildMissions(world.seed, world.level), [world.seed, world.level])
   const dispatch = useCallback((action) => setWorld((current) => reduce(current, action)), [])
+
+  // The link has done its job. Left in place, a reload would restart the day.
+  useEffect(forgetSeedInUrl, [])
 
   useEffect(() => {
     if (!otherTab && !saveWorld(storage, world)) setProblem('unavailable')
@@ -93,7 +97,15 @@ export function useGame() {
         const level = levelAfterFirst({ healthy, hintsUsed })
         dispatch({ type: 'SET_LEVEL', level, missions: buildMissions(world.seed, level) })
       }
-      dispatch({ type: 'DEPLOY', missionId, healthy })
+      const failures = result.checks.filter((c) => c.status === 'fail')
+      const { symptomCheckId } = missions.find((m) => m.id === missionId)
+      const regression = !healthy && !failures.some((c) => c.id === symptomCheckId)
+      dispatch({
+        type: 'DEPLOY',
+        missionId,
+        healthy,
+        ...(regression && { cause: 'regression', check: failures[0].name }),
+      })
       return null
     })
 
@@ -123,15 +135,17 @@ export function useGame() {
     review,
     replay: () => load(freshDay(world.seed)),
     nextDay: () => {
-      forgetSeedInUrl()
       load(freshDay(randomSeed()))
+    },
+    /** Back to the day a ?seed= link replaced. */
+    restoreDay: () => {
+      load(importSave(storage.getItem(BACKUP_KEY)))
+      setProblem(null)
     },
     /** Returns false when the text is not a valid save. */
     restore: (text) => {
       try {
-        const next = importSave(text)
-        forgetSeedInUrl()
-        load(next)
+        load(importSave(text))
         return true
       } catch {
         return false

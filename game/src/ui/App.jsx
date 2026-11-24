@@ -36,6 +36,11 @@ export function App() {
       <div role="status" className="banners">
         {problem === 'corrupt' && <p className="banner">{copy.corruptSave}</p>}
         {problem === 'unavailable' && <p className="banner">{copy.noStorage}</p>}
+        {problem === 'replaced' && (
+          <p className="banner">
+            {copy.replacedDay} <button className="link" onClick={game.restoreDay}>{copy.restoreDay}</button>
+          </p>
+        )}
         {game.otherTab && <p className="banner banner--bad">{copy.otherTab}</p>}
         {importFailed && <p className="banner banner--bad">{copy.importFailed}</p>}
       </div>

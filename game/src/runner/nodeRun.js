@@ -7,6 +7,7 @@ const workerCode = `
   import(workerData.host).then(async () => {
     const onLog = __host.capLogs((line) => parentPort.postMessage({ log: line }))
     process.on('unhandledRejection', (reason) => onLog('Unhandled rejection: ' + __host.show(reason)))
+    process.on('uncaughtException', (error) => onLog('Uncaught ' + __host.show(error)))
     parentPort.postMessage({ checks: await __host.runJob(workerData.job, onLog) })
   })
 `

@@ -3,7 +3,8 @@ export const characters = {
   yassine: { name: 'ياسين', role: 'دعم العملاء', avatar: '🎧' },
 }
 
-// `base` is the normal pool. `afterExplosion` replaces it once something blew up today.
+// `base` is the normal pool. `afterExplosion` replaces it once something blew up
+// today; `afterUnfinished` wins over both when the day ended with work left.
 export const lines = {
   salma: {
     greet: {
@@ -42,6 +43,13 @@ export const lines = {
         'قلبك يقول إن هناك خطأ، وقلبك على حق. لكن أشِر إلى السطر الصحيح.',
       ],
     },
+    'bounced-noisy': {
+      base: [
+        'المشكلة بين السطور التي علّمتها فعلًا، لكن المتدرب تاه وسط العلامات الأخرى. أشِر إليها وحدها.',
+        'أصبت، ثم أكثرت. أبقِ العلامة المهمة وأزل الباقي.',
+        'رأيت الخطأ، وأنا أراه معك. لكن المراجعة المزدحمة لا يقرؤها أحد. اختصر.',
+      ],
+    },
     rollback: {
       base: [
         'تراجع نظيف. خسرنا ميزة الصباح وربحنا الظهيرة.',
@@ -66,6 +74,11 @@ export const lines = {
         'انفجر شيء اليوم، وأصلحت ما استطعت. أهلًا بك في المهنة.',
         'كل من في هذه الغرفة كسر الإنتاج مرة. أنت فعلتها باكرًا، هذا كل ما في الأمر.',
         'يوم صعب. اكتب ما تعلمته الآن قبل أن تنساه، ثم اذهب ونم.',
+      ],
+      afterUnfinished: [
+        'غادرنا وعلى المكتب عمل لم يكتمل. لا بأس مرة، لكن المشاكل لا تنام معنا.',
+        'بقيت أشياء معلّقة اليوم. سأكمل ما أستطيع الليلة، ونتكلم غدًا.',
+        'اليوم انتهى قبل أن ننتهي نحن. في المرة القادمة اطلب المساعدة أبكر.',
       ],
     },
   },
@@ -96,6 +109,20 @@ export const lines = {
         'تذكر التحديث الذي نشرته؟ الزبائن يتذكرونه جيدًا. ليس بخير.',
       ],
     },
+    regression: {
+      base: [
+        'الشكوى الأولى اختفت، لكن ظهرت واحدة لم نرها من قبل!',
+        'أصلحنا نافذة وانكسر باب. زبائن آخرون على الخط الآن.',
+        'عندي شكوى جديدة تمامًا، وبدأت بعد تحديثك مباشرة.',
+      ],
+    },
+    'pr-explosion': {
+      base: [
+        'الـ PR الذي اعتمدناه وصل إلى الزبائن. الزبائن لم يعتمدوه.',
+        'تحديث المتدرب صار على كل الهواتف، والشكاوى معه!',
+        'من وافق على تحديث المتدرب؟ أسأل لأن سبعة زبائن يسألون.',
+      ],
+    },
     'day-end': {
       base: [
         'سأغادر في الوقت المحدد! أول مرة منذ رمضان الماضي.',
@@ -107,12 +134,18 @@ export const lines = {
         'سأحلم بالهاتف الليلة، لكن شكرًا لأنك بقيت حتى النهاية.',
         'يوم طويل. غدًا أحضر الكعك، وأنت أحضر الاختبارات.',
       ],
+      afterUnfinished: [
+        'الهاتف ما زال يرن وأنتم تطفئون الأضواء؟ حسنًا. سأرد بالشمعة.',
+        'سأخبر الزبائن أننا «نعمل على الأمر». للمرة العاشرة اليوم.',
+        'بقيت تذاكر مفتوحة. سأنام وسماعة الأذن في أذني.',
+      ],
     },
   },
 }
 
 export function lineFor({ characterId, situation, world, rng }) {
   const pools = lines[characterId][situation]
+  const unfinished = world.events.at(-1)?.unfinished > 0
   const exploded = world.events.some((event) => event.type === 'explosion')
-  return rng.pick((exploded && pools.afterExplosion) || pools.base)
+  return rng.pick((unfinished && pools.afterUnfinished) || (exploded && pools.afterExplosion) || pools.base)
 }

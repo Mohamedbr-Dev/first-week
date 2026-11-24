@@ -24,19 +24,33 @@ function MissionList({ title, ids, missions, empty, mark }) {
 }
 
 export function Summary({ world, missions, onReplay, onNextDay }) {
-  const { broken, saved, lessonFrom } = summaryOf(world)
+  const { broken, saved, unfinished, lessonFrom } = summaryOf(world)
   const lesson = missions.find((m) => m.id === lessonFrom)?.lesson
-  const farewell = messagesOf(world, missions).slice(-2)
+  const messages = messagesOf(world, missions)
+  const news = messages.filter((m) => m.outcome)
+  const farewell = messages.slice(-2)
 
   return (
     <motion.main className="summary" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}>
       <h1>{copy.summaryTitle}</h1>
+      {news.length > 0 && (
+        <section className="summary__news">
+          <h2 className="heading">{copy.news}</h2>
+          {news.map((message) => (
+            <div key={message.id}>
+              <p className="muted">{missions.find((m) => m.id === message.missionId).story.subject}</p>
+              <Message message={message} />
+            </div>
+          ))}
+        </section>
+      )}
       {farewell.map((message) => (
         <Message key={message.id} message={message} />
       ))}
       <div className="summary__lists">
-        <MissionList title={copy.broken} ids={broken} missions={missions} empty={copy.nothingBroken} mark="💥" />
+        <MissionList title={copy.broken} ids={broken} missions={missions} empty={unfinished.length ? copy.nothingExploded : copy.nothingBroken} mark="💥" />
         <MissionList title={copy.saved} ids={saved} missions={missions} empty={copy.nothingSaved} mark="✓" />
+        {unfinished.length > 0 && <MissionList title={copy.unfinished} ids={unfinished} missions={missions} mark="–" />}
       </div>
       {lesson && (
         <section className="lesson">

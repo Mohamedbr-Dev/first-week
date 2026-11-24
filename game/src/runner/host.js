@@ -4,14 +4,54 @@
   const MAX_LOGS = 200
   const AsyncFunction = (async () => {}).constructor
 
+  const MAX_ITEMS = 100
+  const MAX_DEPTH = 5
+
+  /** Like Node's inspect: a learner must be able to trust what console.log says. */
+  function inspect(value, parents) {
+    if (typeof value === 'string') return `'${value}'`
+    if (typeof value === 'bigint') return `${value}n`
+    if (typeof value === 'function') return `[Function: ${value.name || 'anonymous'}]`
+    if (Object.is(value, -0)) return '-0'
+    if (typeof value !== 'object' || value === null) return String(value)
+    if (value instanceof Error) return `${value.name}: ${value.message}`
+    if (value instanceof Promise) return 'Promise {}'
+    if (value instanceof Date) return String(value)
+    if (parents.includes(value)) return '[Circular]'
+    if (parents.length >= MAX_DEPTH) return Array.isArray(value) ? '[Array]' : '[Object]'
+
+    const inside = (child) => inspect(child, [...parents, value])
+    const list = (items, print, size) => {
+      const shown = []
+      for (const item of items) {
+        if (shown.length === MAX_ITEMS) break
+        shown.push(print(item))
+      }
+      if (size > MAX_ITEMS) shown.push(`... ${size - MAX_ITEMS} more`)
+      return shown.join(', ')
+    }
+    if (Array.isArray(value)) return `[${list(value, inside, value.length)}]`
+    if (value instanceof Set) return `Set(${value.size}) {${list(value, inside, value.size)}}`
+    if (value instanceof Map)
+      return `Map(${value.size}) {${list(value, ([k, v]) => `${inside(k)} => ${inside(v)}`, value.size)}}`
+
+    const read = (key) => {
+      try {
+        return inside(value[key])
+      } catch {
+        return '[Error]'
+      }
+    }
+    const keys = Object.keys(value)
+    return keys.length ? `{ ${list(keys, (key) => `${key}: ${read(key)}`, keys.length)} }` : '{}'
+  }
+
   function show(value) {
     if (typeof value === 'string') return value
-    if (value instanceof Error) return `${value.name}: ${value.message}`
-    if (value === undefined || typeof value === 'function') return String(value)
     try {
-      return JSON.stringify(value) ?? String(value)
+      return inspect(value, [])
     } catch {
-      return String(value)
+      return '[unprintable]'
     }
   }
 

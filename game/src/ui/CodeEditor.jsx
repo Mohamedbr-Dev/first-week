@@ -16,6 +16,13 @@ const colors = HighlightStyle.define([
   { tag: tags.function(tags.variableName), color: '#1d4f91' },
 ])
 
+function runOnModEnter(event, handlers) {
+  if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return false
+  event.preventDefault()
+  if (!event.repeat) handlers.current.onRun()
+  return true
+}
+
 /**
  * One editor, many documents. Each `docKey` keeps its own state (undo history,
  * cursor), so switching files loses nothing.
@@ -46,7 +53,7 @@ export function CodeEditor({ docKey, label, value, onChange, onRun, readOnly }) 
         : EditorState.create({
             doc: value,
             extensions: [
-              Prec.highest(keymap.of([{ key: 'Mod-Enter', run: () => (handlers.current.onRun(), true) }])),
+              Prec.highest(EditorView.domEventHandlers({ keydown: (event) => runOnModEnter(event, handlers) })),
               basicSetup,
               keymap.of([indentWithTab]),
               javascript(),

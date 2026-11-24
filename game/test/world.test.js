@@ -245,11 +245,11 @@ describe('أفعال بلا أثر تعيد الحالة نفسها', () => {
 describe('الملخص', () => {
   test('المنفجر أولًا في الدرس', () => {
     const w = play(start(), deploy('m1', false), goodReview, { type: 'END_DAY' })
-    expect(summaryOf(w)).toEqual({ broken: ['m1'], saved: ['m2'], lessonFrom: 'm1' })
+    expect(summaryOf(w)).toEqual({ broken: ['m1'], saved: ['m2'], unfinished: ['m1', 'm3'], lessonFrom: 'm1' })
   })
   test('بلا انفجار: أول محلولة', () => {
     const w = play(start(), deploy('m1', true), goodReview, deploy('m3', true))
-    expect(summaryOf(w)).toEqual({ broken: [], saved: ['m1', 'm2', 'm3'], lessonFrom: 'm1' })
+    expect(summaryOf(w)).toEqual({ broken: [], saved: ['m1', 'm2', 'm3'], unfinished: [], lessonFrom: 'm1' })
   })
   test('لا شيء', () => expect(summaryOf(reduce(start(), { type: 'END_DAY' })).lessonFrom).toBe(null))
 })
