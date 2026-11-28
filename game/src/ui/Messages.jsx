@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { characters } from '../content/characters.js'
 import { copy } from '../content/copy.js'
 import { formatTime } from './day.js'
+import { Rich } from './Rich.jsx'
 
 export function Message({ message }) {
   const { from, text, subject, body, hint, at, mood } = message
@@ -24,7 +25,11 @@ export function Message({ message }) {
         <p>{text}</p>
         {subject && <p className="message__subject">{subject}</p>}
         {body && <p>{body}</p>}
-        {hint && <p className="message__hint">{hint}</p>}
+        {hint && (
+          <p className="message__hint">
+            <Rich text={hint} />
+          </p>
+        )}
       </div>
     </div>
   )

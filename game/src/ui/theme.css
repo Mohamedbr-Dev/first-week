@@ -220,6 +220,9 @@ button.review__row:hover:not(:disabled) { background: #fdeec7; }
 .incident { display: grid; gap: 6px; padding: 12px; border: 1px dashed var(--bad); border-radius: 8px; }
 .hints { padding: 12px 14px; background: #eef5f2; border-radius: 8px; }
 .hints ol { display: grid; gap: 8px; }
+code.term { padding: 0 4px; background: rgb(0 0 0 / 0.06); border-radius: 4px; unicode-bidi: isolate; }
+.glossary { display: grid; gap: 4px; margin-block-start: 10px; padding-block-start: 8px; border-block-start: 1px dashed var(--line, #c9bfb2); font-size: 14px; list-style: none; padding-inline-start: 0; }
+.lesson .glossary { font-size: 14px; font-weight: 400; }
 .stamp-box { display: grid; gap: 12px; justify-items: start; }
 .stamp { padding: 4px 18px; border: 3px solid var(--teal); border-radius: 6px; color: var(--teal); font-size: 20px; font-weight: 800; transform: rotate(-4deg); }
 .stamp[data-status='solved'], .stamp[data-status='rolled-back'] { border-color: var(--good); color: var(--good); }

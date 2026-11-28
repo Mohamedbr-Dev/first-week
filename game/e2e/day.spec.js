@@ -157,7 +157,7 @@ test('حلقة لانهائية: رسالة، بلا كلفة، واللعبة �
   await openFile(page, copy.snippetTab)
   await setCode(page, 'while (true) {}')
   await button(page, copy.runSnippet).click()
-  await expect(page.getByText(copy.timeout)).toBeVisible()
+  await expect(page.getByText(copy.timeout.replaceAll('`', ''))).toBeVisible()
   expect(await clock(page)).toBe('09:00')
   await button(page, copy.ask).click()
   await expect.poll(() => clock(page)).toBe('09:15')

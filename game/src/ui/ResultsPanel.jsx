@@ -1,4 +1,5 @@
 import { copy } from '../content/copy.js'
+import { Rich } from './Rich.jsx'
 
 function Problem({ run }) {
   if (run.status === 'syntax-error')
@@ -8,7 +9,7 @@ function Problem({ run }) {
         <code className="problem__detail" dir="ltr">{run.syntax.message}</code>
       </>
     )
-  return <p className="problem">{run.status === 'timeout' ? copy.timeout : copy.crash}</p>
+  return <p className="problem"><Rich text={run.status === 'timeout' ? copy.timeout : copy.crash} /></p>
 }
 
 function Checks({ checks }) {

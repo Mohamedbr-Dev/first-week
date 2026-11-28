@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { characters } from '../content/characters.js'
 import { copy } from '../content/copy.js'
 import { COST, MAX_HINTS } from '../world/rules.js'
+import { Glossary, Rich } from './Rich.jsx'
 
 /** The cost is decoration for the eye; the button's accessible name stays short. */
 const Cost = ({ minutes }) => (
@@ -122,9 +123,12 @@ export function TicketPanel(props) {
           <h3 className="heading heading--small">{copy.hintsTitle}</h3>
           <ol>
             {hints.map((hint) => (
-              <li key={hint}>{hint}</li>
+              <li key={hint}>
+                <Rich text={hint} />
+              </li>
             ))}
           </ol>
+          <Glossary texts={hints} />
         </div>
       )}
     </div>

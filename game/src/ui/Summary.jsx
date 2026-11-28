@@ -3,6 +3,7 @@ import { copy } from '../content/copy.js'
 import { summaryOf } from '../world/reducer.js'
 import { Message } from './Messages.jsx'
 import { messagesOf } from './messages.js'
+import { Glossary, Rich } from './Rich.jsx'
 
 function MissionList({ title, ids, missions, empty, mark }) {
   return (
@@ -55,7 +56,10 @@ export function Summary({ world, missions, onReplay, onNextDay }) {
       {lesson && (
         <section className="lesson">
           <h2 className="heading">{copy.lesson}</h2>
-          <p>{lesson}</p>
+          <p>
+            <Rich text={lesson} />
+          </p>
+          <Glossary texts={[lesson]} />
         </section>
       )}
       <div className="summary__actions">
