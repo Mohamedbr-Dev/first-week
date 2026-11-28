@@ -3,3 +3,4 @@ dist
 src/content/generated
 test-results
 playwright-report
+playtest.zip
