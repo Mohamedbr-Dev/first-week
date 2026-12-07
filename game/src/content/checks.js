@@ -74,7 +74,8 @@ export const hiddenChecks = [
 const cart = { items: [{ id: 'tea', price: 20, qty: 1 }] }
 assert.equal(applyDiscount(cart, 10).items[0].price, 18)
 assert.equal(applyDiscount(cart, 10).items[0].price, 18)
-assert.equal(cart.items[0].price, 20)`,
+assert.equal(cart.items[0].price, 20)
+assert.equal(applyDiscount(cart, 50).items[0].price, 10)`,
   },
   {
     id: 'add-original-untouched',

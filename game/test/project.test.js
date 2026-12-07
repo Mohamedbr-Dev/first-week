@@ -38,3 +38,23 @@ test('الفحوص الخفية الإلزامية موجودة', () =>
       'no-double-charge',
     ]),
   ))
+
+// A playtester stopped the second discount with a guard that remembers the last cart.
+// Even when it copies, remembering by cart answers a new percent with the old price.
+test('الخصم يرفض حلًّا يحفظ آخر سلة', async () => {
+  const guarded = `const { round2 } = require('./money.js')
+let last = null
+let lastResult = null
+function applyDiscount(cart, percent) {
+  if (last === cart) return lastResult
+  const factor = 1 - percent / 100
+  last = cart
+  lastResult = { ...cart, items: cart.items.map((item) => ({ ...item, price: round2(item.price * factor) })) }
+  return lastResult
+}
+module.exports = { applyDiscount }
+`
+  const check = hiddenChecks.find((c) => c.id === 'discount-original-untouched')
+  const r = await runInNode({ files: { ...projectFiles, 'discount.js': guarded }, checks: [check] })
+  expect(r.checks[0].status).toBe('fail')
+})
