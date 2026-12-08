@@ -50,7 +50,12 @@ export function useGame() {
   const busyRef = useRef(false)
 
   const { day, used } = world.week
-  const missions = useMemo(() => buildMissions(world.seed, world.level, day, used), [world.seed, world.level, day, used])
+  // A loaded day keeps the missions it was saved with.
+  const kindKey = Object.values(world.missions).map((m) => m.kind).join(',')
+  const missions = useMemo(
+    () => buildMissions(world.seed, world.level, day, used, kindKey.split(',')),
+    [world.seed, world.level, day, used, kindKey],
+  )
   const dispatch = useCallback((action) => setWorld((current) => reduce(current, action)), [])
 
   // The link has done its job. Left in place, a reload would restart the day.
@@ -99,7 +104,7 @@ export function useGame() {
       const healthy = result.checks.every((c) => c.status === 'pass')
       if (missionId === 'm1' && !world.level) {
         const level = levelAfterFirst({ healthy, hintsUsed })
-        dispatch({ type: 'SET_LEVEL', level, missions: buildMissions(world.seed, level, day, used) })
+        dispatch({ type: 'SET_LEVEL', level, missions: buildMissions(world.seed, level, day, used, kindKey.split(',')) })
       }
       const failures = result.checks.filter((c) => c.status === 'fail')
       const { symptomCheckId } = missions.find((m) => m.id === missionId)

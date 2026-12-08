@@ -128,6 +128,48 @@ const fixes = {
     'المعرّف نصًا': (s) => s.replace('(customer) => customer.type', '(customer) => String(customer.id)'),
     'النوع والمعرّف': (s) => s.replace('(customer) => customer.type', '(customer) => `${customer.type}:${customer.id}`'),
   },
+  'feat-bulk': {
+    'حلقة بنسخ': (s) =>
+      s.replace(
+        '  // Not written yet.\n  return cart\n',
+        '  const items = []\n  for (const item of cart.items) items.push(item.qty > 2 ? Object.assign({}, item, { price: round2(item.price - item.price / 10) }) : item)\n  return { items }\n',
+      ),
+    'خصم بـ applyDiscount': (s) =>
+      s.replace(
+        '  // Not written yet.\n  return cart\n',
+        '  const items = cart.items.map((item) => (item.qty < 3 ? item : applyDiscount({ items: [item] }, 10).items[0]))\n  return { ...cart, items }\n',
+      ),
+  },
+  'feat-minimum': {
+    'شرط معكوس': (s) =>
+      s.replace("  await chargeOnce(", "  if (!(order.total >= MIN_ORDER)) throw new Error('below minimum')\n  await chargeOnce("),
+    'رقم صريح': (s) =>
+      s.replace("    throw new Error('empty order')\n  }\n", "    throw new Error('empty order')\n  }\n  if (order.total < 5) throw new Error('below minimum')\n"),
+  },
+  'feat-price-text': {
+    'تقريب ثم toFixed': (s) => s.replace('  return String(n)', "  return round2(n).toFixed(2) + ' TND'"),
+    'Intl': (s) =>
+      s.replace(
+        '  return String(n)',
+        "  return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }).format(round2(n)) + ' TND'",
+      ),
+  },
+  'vague-loyal': {
+    'شرط موجب': (s) =>
+      s.replace('  // Not written yet.\n  return cart\n', '  return customer.orders >= 5 ? applyDiscount(cart, 10) : cart\n'),
+    'أكبر من 4': (s) =>
+      s.replace('  // Not written yet.\n  return cart\n', '  if (customer.orders > 4) return applyDiscount(cart, 10)\n  return cart\n'),
+  },
+  'vague-low-stock': {
+    'حلقة': (s) =>
+      s.replace('  return []', '  const low = []\n  for (const [id, qty] of Object.entries(stock)) if (qty >= 1 && qty < 4) low.push(id)\n  return low'),
+    'entries وfilter': (s) =>
+      s.replace('  return []', '  return Object.entries(stock).filter(([, qty]) => qty !== 0 && qty <= 3).map(([id]) => id)'),
+  },
+  'vague-cancel': {
+    'قائمة المتأخر': (s) => s.replace('  return false', "  return !['shipped', 'delivered'].includes(order.status)"),
+    'مقارنتان': (s) => s.replace('  return false', "  return order.status !== 'shipped' && order.status !== 'delivered'"),
+  },
 }
 
 describe('إصلاحات بديلة صحيحة', () => {

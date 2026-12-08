@@ -18,7 +18,7 @@ export const copy = {
   tabs: { messages: 'الرسائل', code: 'الكود', ticket: 'المهمة' },
   messages: 'الرسائل',
   tickets: 'المهام',
-  kinds: { bug: 'Bug من عميل', pr: 'مراجعة PR', incident: 'Incident في production' },
+  kinds: { bug: 'Bug من عميل', pr: 'مراجعة PR', feature: 'ميزة صغيرة', vague: 'طلب غامض', incident: 'Incident في production' },
   status: {
     locked: 'لم تصل بعد',
     open: 'مفتوحة',

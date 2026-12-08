@@ -23,10 +23,15 @@ const entries = (world) => Object.entries(world.missions)
 const isOpen = (world) => entries(world).some(([, m]) => m.status === 'open')
 const isCode = (mission) => mission.kind !== 'pr'
 
-function open(world, kind) {
-  const [id, mission] = entries(world).find(([, m]) => m.kind === kind) ?? []
-  if (mission?.status !== 'locked') return world
+function open(world, id) {
+  if (world.missions[id]?.status !== 'locked') return world
   return log(patch(world, id, { status: 'open', openedAt: world.minutes }), 'ticket-opened', id)
+}
+
+/** Finishing a mission opens the one after it, if it is still waiting. */
+function openAfter(world, missionId) {
+  const ids = Object.keys(world.missions)
+  return open(world, ids[ids.indexOf(missionId) + 1])
 }
 
 /** Monday morning, before anything happened. */
@@ -56,7 +61,7 @@ export function newDay({ seed, missions, level = null, week = firstWeek() }) {
     events: [],
     week,
   }
-  return open(log(world, 'day-start', null), 'bug')
+  return open(log(world, 'day-start', null), Object.keys(world.missions)[0])
 }
 
 const recover = (value, start) =>
@@ -175,7 +180,7 @@ const handlers = {
       cause: { type: cause, ...(check !== undefined && { check }), ...(progress && { progress }) },
     })
     world = patch(world, missionId, { status: 'deployed', deploys: mission.deploys + 1 })
-    return open(advance(log(world, 'deployed', missionId), rules.COST.DEPLOY), 'pr')
+    return openAfter(advance(log(world, 'deployed', missionId), rules.COST.DEPLOY), missionId)
   },
 
   REVIEW(world, mission, { missionId, verdict, score: result }) {
@@ -189,7 +194,7 @@ const handlers = {
       falseMarks: result.falseMarks,
     })
     world = patch(world, missionId, { status: 'deployed', deploys: mission.deploys + 1 })
-    return open(advance(log(world, 'reviewed', missionId, { verdict }), rules.COST.REVIEW), 'incident')
+    return openAfter(advance(log(world, 'reviewed', missionId, { verdict }), rules.COST.REVIEW), missionId)
   },
 
   ROLLBACK(world, mission, { missionId }) {

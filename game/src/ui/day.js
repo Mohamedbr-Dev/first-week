@@ -7,8 +7,8 @@ import { generateDay } from '../engine/generate.js'
 // Only sites the quality gate approved may appear in the game.
 const approved = sites.filter((site) => generated.siteIds.includes(site.id))
 
-export const buildMissions = (seed, level = null, day = 1, used = []) =>
-  generateDay({ seed, level, day, used, sites: approved, patterns, stories, files: projectFiles })
+export const buildMissions = (seed, level = null, day = 1, used = [], kinds = undefined) =>
+  generateDay({ seed, level, day, used, kinds, sites: approved, patterns, stories, files: projectFiles })
 
 /** The lesson a site teaches, through its pattern. */
 export const lessonOf = (siteId) => {

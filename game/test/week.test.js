@@ -72,9 +72,9 @@ describe('مولّد الأيام', () => {
     for (const level of ['solo', 'support']) {
       for (let d = 1; d <= rules.DAYS; d++) {
         const wanted = rules.DIFFICULTY[level][d - 1]
-        const got = generate({ day: d, level }).map((m) => m.difficulty)
+        const got = generate({ day: d, level })
         // Where content is missing, the nearest difficulty stands in.
-        got.forEach((difficulty, i) => expect(Math.abs(difficulty - wanted[i]), `${level} day ${d}`).toBeLessThanOrEqual(1))
+        got.forEach((m) => expect(Math.abs(m.difficulty - wanted[rules.SLOT[m.kind]]), `${level} day ${d}`).toBeLessThanOrEqual(1))
       }
     }
   })
@@ -123,16 +123,70 @@ describe('كلام يعرف اليوم', () => {
 })
 
 describe('أسبوع بلا تكرار', () => {
-  test.each([null, 'support', 'solo'])('المستوى %s: 15 مهمة مختلفة في كل بذرة', (level) => {
+  test.each([null, 'support', 'solo'])('المستوى %s: 18 مهمة مختلفة في كل بذرة', (level) => {
     for (let i = 0; i < 40; i++) {
       const used = []
       for (let d = 1; d <= rules.DAYS; d++) used.push(...generate({ seed: `w${i}`, day: d, level, used }).map((m) => m.siteId))
-      expect(new Set(used).size, `w${i}`).toBe(15)
+      expect(used, `w${i}`).toHaveLength(18)
+      expect(new Set(used).size, `w${i}`).toBe(18)
     }
   })
 
   test('الأنماط الجديدة لا تظهر يوم الإثنين', () => {
     for (let i = 0; i < 40; i++)
       for (const m of generate({ seed: `w${i}`, level: 'solo' })) expect(sites.find((s) => s.id === m.siteId).earliestDay).toBeUndefined()
+  })
+})
+
+describe('مهمة رابعة من الأربعاء', () => {
+  const kindsOn = (d, over) => generate({ day: d, ...over }).map((m) => m.kind)
+
+  test('الإثنين والثلاثاء ثلاث مهام كما كانت', () => {
+    expect(kindsOn(1)).toEqual(['bug', 'pr', 'incident'])
+    expect(kindsOn(2)).toEqual(['bug', 'pr', 'incident'])
+  })
+  test('الأربعاء ميزة، والخميس طلب غامض، قبل الـ Incident', () => {
+    expect(kindsOn(3)).toEqual(['bug', 'pr', 'feature', 'incident'])
+    expect(kindsOn(4)).toEqual(['bug', 'pr', 'vague', 'incident'])
+    expect(generate({ day: 3 }).map((m) => m.id)).toEqual(['m1', 'm2', 'm3', 'm4'])
+  })
+  test('الجمعة: النوع الثالث من البذرة وحدها، والنوعان يظهران', () => {
+    const seen = new Set()
+    for (let i = 0; i < 40; i++) {
+      const [solo, support] = ['solo', 'support'].map((level) => kindsOn(5, { seed: `f${i}`, level })[2])
+      expect(solo).toBe(support)
+      seen.add(solo)
+    }
+    expect([...seen].sort()).toEqual(['feature', 'vague'])
+  })
+  test('يوم محفوظ بثلاث مهام يبقى بثلاث', () =>
+    expect(kindsOn(3, { kinds: ['bug', 'pr', 'incident'] })).toEqual(['bug', 'pr', 'incident']))
+})
+
+describe('ترتيب فتح المهام في يوم من أربع', () => {
+  const four = ['bug', 'pr', 'feature', 'incident'].map((kind, i) => ({ id: `m${i + 1}`, siteId: `s${i}`, kind, files: {} }))
+  const start = newDay({ seed: 's', missions: four })
+  const status = (w) => Object.values(w.missions).map((m) => m.status)
+
+  test('النشر يفتح التالي، والمراجعة تفتح الميزة', () => {
+    let w = reduce(start, { type: 'DEPLOY', missionId: 'm1', healthy: true })
+    w = reduce(w, { type: 'REVIEW', missionId: 'm2', verdict: 'approve', score: { outcome: 'good', caught: 0, falseMarks: 0 } })
+    expect(w.missions.m3.status).toBe('open')
+    expect(w.missions.m4.status).toBe('locked')
+    w = reduce(w, { type: 'DEPLOY', missionId: 'm3', healthy: true })
+    expect(w.missions.m4.status).toBe('open')
+  })
+  test('إعادة نشر الـ Bug لا تفتح ما بعد الـ PR', () => {
+    const deployed = reduce(start, { type: 'DEPLOY', missionId: 'm1', healthy: false })
+    // As after an explosion: the bug is open again while the PR is open.
+    const reopened = { ...deployed, missions: { ...deployed.missions, m1: { ...deployed.missions.m1, status: 'open' } } }
+    const again = reduce(reopened, { type: 'DEPLOY', missionId: 'm1', healthy: true })
+    expect(status(again)).toEqual(['deployed', 'open', 'locked', 'locked'])
+  })
+  test('نهاية يوم من أربع: الأربع في المواضع المستعملة', () =>
+    expect(weekAfter(reduce(start, END)).used).toEqual(['s0', 's1', 's2', 's3']))
+  test('حفظ يوم من أربع يُقرأ', () => {
+    const w = { ...start, week: { ...start.week, day: 3 } }
+    expect(Object.values(importSave(JSON.stringify(w)).missions).map((m) => m.kind)).toEqual(['bug', 'pr', 'feature', 'incident'])
   })
 })

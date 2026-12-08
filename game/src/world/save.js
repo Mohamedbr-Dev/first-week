@@ -10,7 +10,7 @@ const STATUSES = ['locked', 'open', 'deployed', 'solved', 'rolled-back', 'unfini
 function isMission(m) {
   return (
     isObject(m) &&
-    ['bug', 'pr', 'incident'].includes(m.kind) &&
+    ['bug', 'pr', 'feature', 'vague', 'incident'].includes(m.kind) &&
     STATUSES.includes(m.status) &&
     isObject(m.files) &&
     Object.values(m.files).every((source) => typeof source === 'string') &&
@@ -18,7 +18,9 @@ function isMission(m) {
     Number.isFinite(m.deploys) &&
     typeof m.exploded === 'boolean' &&
     // Saves from before «اسأل سلمى» have no list yet.
-    (m.explained === undefined || (Array.isArray(m.explained) && m.explained.every((fn) => typeof fn === 'string')))
+    (m.explained === undefined || (Array.isArray(m.explained) && m.explained.every((fn) => typeof fn === 'string'))) &&
+    // Only a vague request has questions asked.
+    (m.requested === undefined || (Array.isArray(m.requested) && m.requested.every(Number.isInteger)))
   )
 }
 
@@ -49,6 +51,8 @@ function isDay(w) {
     ['work', 'summary'].includes(w.phase) &&
     isObject(w.missions) &&
     ['m1', 'm2', 'm3'].every((id) => isMission(w.missions[id])) &&
+    // From Wednesday a day has a fourth mission.
+    Object.keys(w.missions).every((id) => ['m1', 'm2', 'm3', 'm4'].includes(id) && isMission(w.missions[id])) &&
     Array.isArray(w.pending) &&
     w.pending.every((p) => isObject(p) && Number.isFinite(p.at) && isMission(w.missions[p.missionId])) &&
     Array.isArray(w.events) &&

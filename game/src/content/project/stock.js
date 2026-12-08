@@ -7,4 +7,9 @@ function reserve(stock, id, qty) {
   return { ...stock, [id]: available - qty }
 }
 
-module.exports = { reserve }
+// Products to order again soon, for the warehouse board.
+function lowStock(stock) {
+  return Object.keys(stock).filter((id) => stock[id] > 0 && stock[id] <= 3)
+}
+
+module.exports = { reserve, lowStock }

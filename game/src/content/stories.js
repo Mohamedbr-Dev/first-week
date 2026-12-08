@@ -139,4 +139,78 @@ addToCart(customer, { id: 'fish', price: 9, qty: 1 })
 console.log(cartFor(customer))
 `,
   },
+  // Features say everything that matters. Vague requests leave out the one thing that matters.
+  'feat-bulk': {
+    from: 'yassine',
+    subject: 'عرض جديد: اشترِ 3 ووفّر',
+    body: 'من اليوم، كل صنف يشتري منه الزبون 3 قطع أو أكثر ينزل سعره 10%. القطعتان لا تكفيان، والثالثة تكفي. ولا تلمسوا السلة التي أرسلتها صفحة المتجر، فهي تعرضها بالأسعار الأصلية بجانب الجديدة.',
+    startSnippet: `const { bulkDiscount } = require('./discount.js')
+
+const cart = { items: [{ id: 'tea', price: 10, qty: 1 }] }
+console.log(bulkDiscount(cart))
+`,
+  },
+  'feat-minimum': {
+    from: 'salma',
+    subject: 'لا مزيد من طلبات علكة واحدة',
+    body: 'السائق قطع المدينة كلها ليوصل علكة بنصف دينار. من اليوم الحد الأدنى للطلب 5 دنانير: الطلب بـ 5 بالضبط مقبول، وما تحته يُرفض بخطأ below minimum. والمهم: الرفض قبل أن نحصّل أي مليم، لا بعده.',
+    startSnippet: `const { placeOrder } = require('./orders.js')
+
+const gateway = { charge: async (total) => 'receipt for ' + total }
+console.log(await placeOrder({ id: 'o7', total: 30 }, { gateway, ledger: new Set() }))
+`,
+  },
+  'feat-price-text': {
+    from: 'yassine',
+    subject: 'الإيصال يقول «12.5» فقط',
+    body: 'زبون سألنا: 12.5 ماذا؟ دينار؟ موز؟ نريد السعر على الإيصال بخانتين دائمًا ثم TND، مثل 12.50 TND و3.00 TND. والتقريب نفسه الذي نستعمله في الحساب، وإلا اختلف الإيصال عن المبلغ المدفوع بمليم، والمحاسب يرى المليم من بعيد.',
+    startSnippet: `const { round2 } = require('./money.js')
+
+// The receipt wants 12.5 printed as '12.50 TND'.
+console.log(round2(12.499))
+`,
+  },
+  'vague-loyal': {
+    from: 'yassine',
+    subject: 'كافئوا زبائننا الأوفياء',
+    body: 'الإدارة تريد خصم 10% للزبائن الأوفياء. لا أعرف أكثر من هذا، الاجتماع كان طويلًا وكان فيه حلوى.',
+    startSnippet: `const { loyaltyDiscount } = require('./discount.js')
+
+const cart = { items: [{ id: 'tea', price: 20, qty: 1 }] }
+console.log(loyaltyDiscount(cart, { id: 'c1', orders: 0 }))
+`,
+    questions: [
+      { text: 'من هو الزبون الوفي بالضبط؟', answer: 'من طلب منا 5 مرات أو أكثر قبل هذا الطلب. الرابعة لا تكفي، والخامسة تكفي. أنا أعدّ.', key: true },
+      { text: 'هل يظهر الخصم بلون ذهبي؟', answer: 'ذهبي؟ نحن متجر شاي لا بنك. ضع أي لون، المهم أن يعمل.' },
+      { text: 'هل نرسل له بطاقة شكر؟', answer: 'فكرة جميلة. سأكتبها بخطي يوم لا يكون عندي 40 بلاغًا.' },
+    ],
+  },
+  'vague-low-stock': {
+    from: 'salma',
+    subject: 'نبّهونا قبل أن ينفد شيء',
+    body: 'عم صالح في المخزن يريد قائمة بالأصناف القريبة من النفاد كي يطلب منها مبكرًا. قال «قريبة» ومشى قبل أن أسأله.',
+    startSnippet: `const { lowStock } = require('./stock.js')
+
+console.log(lowStock({ tea: 20 }))
+`,
+    questions: [
+      { text: 'متى نعتبر الصنف قريبًا من النفاد؟', answer: 'حين يبقى منه 3 قطع أو أقل. أما الذي وصل إلى صفر فقد نفد فعلًا، وله قائمة أخرى عند المخزن، لا تخلطوه بهذه.', key: true },
+      { text: 'هل نرسل التنبيه بالبريد أم بالهاتف؟', answer: 'لا هذا ولا ذاك. القائمة تظهر في لوحة المخزن، وعم صالح يقرؤها مع قهوة الصباح.' },
+      { text: 'هل الشاي الأخضر صنف مستقل؟', answer: 'نعم، وله معجبون متعصبون. لكن هذا لا يغيّر شيئًا في طلبك.' },
+    ],
+  },
+  'vague-cancel': {
+    from: 'yassine',
+    subject: 'الزبائن يريدون إلغاء طلباتهم',
+    body: 'كل يوم يتصل أحدهم ليلغي طلبه، وليس عندنا زر لذلك. اجعلوا الإلغاء ممكنًا. شكرًا. هذا كل ما عندي.',
+    startSnippet: `const { canCancel } = require('./orders.js')
+
+console.log(canCancel({ id: 'o9', status: 'delivered' }))
+`,
+    questions: [
+      { text: 'حتى متى يمكن للزبون أن يلغي؟', answer: 'ما دام الطلب لم يخرج مع السائق. حين يصبح shipped أو delivered فقد فات الأوان، لا نوقف السائق في منتصف الطريق.', key: true },
+      { text: 'هل نعيد المال نقدًا؟', answer: 'المال يعود وحده عبر البنك. لا تقلق، لن تحمل ظرفًا إلى أحد.' },
+      { text: 'لماذا يلغي الناس طلبات الشاي أصلًا؟', answer: 'أحدهم قال إن عنده شايًا في البيت أصلًا. لا أحكم على أحد.' },
+    ],
+  },
 }

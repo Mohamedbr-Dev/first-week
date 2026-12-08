@@ -84,6 +84,24 @@ export const patterns = [
       'السجل الذي يُكتب قبل النجاح يصدّق نفسه: «دفعتُ»، والبنك لم يأخذ شيئًا.',
     ],
   },
+  {
+    id: 'whole-request',
+    lesson: 'الميزة الصغيرة كلها في التفاصيل: الحد نفسه، وما يجب ألا يتغير. اقرأ الطلب كاملًا قبل أن تكتب سطرًا.',
+    hints: [
+      'اقرأ الطلب كلمة كلمة، وضع خطًا تحت كل رقم وكل «أو أكثر» و«أقل من».',
+      'جرّب الـ function في «جرّب» على الحد نفسه: القيمة المذكورة في الطلب بالضبط.',
+      'الطلب يقول أيضًا ما يجب ألا يحدث. هل تأكدت أنه لا يحدث؟',
+    ],
+  },
+  {
+    id: 'ask-first',
+    lesson: 'الطلب الغامض لا يُحل بالتخمين. سؤال صحيح قبل الكود يوفّر يومًا كاملًا بعده.',
+    hints: [
+      'الطلب ناقص عمدًا. قبل أن تكتب، اسأل صاحبه عن الشرط: متى بالضبط؟',
+      'من بين الأسئلة، أيها يغيّر الكود لو تغيّر جوابه؟ هذا هو السؤال المفيد.',
+      'إن كتبت دون أن تسأل فأنت تخمّن الشرط، والزبون لن يخمّن معك.',
+    ],
+  },
 ]
 
 const checkoutBefore = `const { subtotal } = require('./cart.js')
@@ -392,5 +410,91 @@ export const sites = [
     replace: 'const keyOf = (customer) => customer.type',
     symptomCheckId: 'own-cart',
     expectVisible: 'pass',
+  },
+  // From here on the sites appear from Wednesday, as the fourth mission of the day.
+  {
+    id: 'feat-bulk',
+    kind: 'feature',
+    difficulty: 1,
+    earliestDay: 3,
+    patternId: 'whole-request',
+    file: 'discount.js',
+    find: `  const items = cart.items.map((item) => (item.qty >= 3 ? { ...item, price: round2(item.price * 0.9) } : item))
+  return { ...cart, items }
+`,
+    replace: `  // Not written yet.
+  return cart
+`,
+    symptomCheckId: 'bulk-edges',
+    expectVisible: 'fail',
+  },
+  {
+    id: 'feat-minimum',
+    kind: 'feature',
+    difficulty: 2,
+    earliestDay: 3,
+    patternId: 'whole-request',
+    file: 'orders.js',
+    find: `  if (order.total < MIN_ORDER) {
+    throw new Error('below minimum')
+  }
+`,
+    replace: '',
+    symptomCheckId: 'minimum-edges',
+    expectVisible: 'fail',
+  },
+  {
+    id: 'feat-price-text',
+    kind: 'feature',
+    difficulty: 1,
+    earliestDay: 3,
+    patternId: 'whole-request',
+    file: 'money.js',
+    find: '  return `${round2(n).toFixed(2)} TND`',
+    replace: '  return String(n)',
+    symptomCheckId: 'price-text-edges',
+    expectVisible: 'fail',
+  },
+  {
+    id: 'vague-loyal',
+    kind: 'vague',
+    difficulty: 1,
+    earliestDay: 3,
+    patternId: 'ask-first',
+    file: 'discount.js',
+    find: `  if (customer.orders < 5) {
+    return cart
+  }
+  return applyDiscount(cart, 10)
+`,
+    replace: `  // Not written yet.
+  return cart
+`,
+    symptomCheckId: 'loyal-from-five',
+    expectVisible: 'fail',
+  },
+  {
+    id: 'vague-low-stock',
+    kind: 'vague',
+    difficulty: 2,
+    earliestDay: 3,
+    patternId: 'ask-first',
+    file: 'stock.js',
+    find: '  return Object.keys(stock).filter((id) => stock[id] > 0 && stock[id] <= 3)',
+    replace: '  return []',
+    symptomCheckId: 'low-stock-edges',
+    expectVisible: 'fail',
+  },
+  {
+    id: 'vague-cancel',
+    kind: 'vague',
+    difficulty: 1,
+    earliestDay: 3,
+    patternId: 'ask-first',
+    file: 'orders.js',
+    find: "  return order.status === 'paid'",
+    replace: '  return false',
+    symptomCheckId: 'cancel-too-late',
+    expectVisible: 'fail',
   },
 ]

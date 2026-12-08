@@ -88,6 +88,39 @@ assert.equal(cartFor(customer).items.length, 1)
 assert.equal(await checkout(customer, async () => 'r1'), 'r1')
 assert.equal(cartFor(customer).items.length, 0)`,
   },
+  {
+    id: 'bulk',
+    name: 'خصم الكمية',
+    source: `const { bulkDiscount } = require('./discount.js')
+assert.equal(bulkDiscount({ items: [{ id: 'tea', price: 10, qty: 4 }] }).items[0].price, 9)`,
+  },
+  {
+    id: 'minimum',
+    name: 'حد أدنى للطلب',
+    source: `const { placeOrder } = require('./orders.js')
+await assert.rejects(placeOrder({ id: 'o1', total: 3 }, { gateway: { charge: async () => 'r1' }, ledger: new Set() }), /below minimum/)`,
+  },
+  {
+    id: 'price-text',
+    name: 'السعر على الإيصال',
+    source: `assert.equal(require('./money.js').formatPrice(12.5), '12.50 TND')`,
+  },
+  {
+    id: 'loyal',
+    name: 'خصم الزبون الوفي',
+    source: `const { loyaltyDiscount } = require('./discount.js')
+assert.equal(loyaltyDiscount({ items: [{ id: 'tea', price: 20, qty: 1 }] }, { id: 'c1', orders: 12 }).items[0].price, 18)`,
+  },
+  {
+    id: 'low-stock',
+    name: 'قائمة ما يقارب النفاد',
+    source: `assert.deepEqual(require('./stock.js').lowStock({ tea: 1, bread: 20 }), ['tea'])`,
+  },
+  {
+    id: 'cancel',
+    name: 'إلغاء طلب مدفوع',
+    source: `assert.equal(require('./orders.js').canCancel({ id: 'o1', status: 'paid' }), true)`,
+  },
 ]
 
 export const hiddenChecks = [
@@ -288,5 +321,65 @@ const order = await placeOrder({ id: 'o1', total: 12 }, { gateway: working, ledg
 assert.equal(charges, 1)
 assert.equal(order.status, 'paid')`,
     steps: ['بعد بطاقة مرفوضة، يُحصّل الطلب نفسه حين يعيد الزبون المحاولة ببطاقة أخرى.', 'ويصبح الطلب مدفوعًا.'],
+  },
+  {
+    id: 'bulk-edges',
+    name: 'خصم الكمية من 3 قطع',
+    source: `const { bulkDiscount } = require('./discount.js')
+const cart = { items: [{ id: 'tea', price: 10, qty: 3 }, { id: 'salt', price: 2, qty: 2 }] }
+const after = bulkDiscount(cart)
+assert.equal(after.items[0].price, 9)
+assert.equal(after.items[1].price, 2)
+assert.equal(cart.items[0].price, 10)`,
+    steps: ['3 علب شاي بالضبط تأخذ الخصم: 9 بدل 10.', 'علبتا ملح فقط لا تأخذان خصمًا.', 'والسلة الأصلية تبقى بسعرها 10.'],
+  },
+  {
+    id: 'minimum-edges',
+    name: 'الحد الأدنى بالضبط',
+    source: `const { placeOrder } = require('./orders.js')
+let charges = 0
+const deps = () => ({ gateway: { charge: async () => { charges++; return 'r' } }, ledger: new Set() })
+assert.equal((await placeOrder({ id: 'o1', total: 5 }, deps())).status, 'paid')
+charges = 0
+await assert.rejects(placeOrder({ id: 'o2', total: 4.99 }, deps()), /below minimum/)
+assert.equal(charges, 0)`,
+    steps: ['طلب بـ 5 بالضبط يُقبل.', 'طلب بـ 4.99 يُرفض بخطأ below minimum.', 'ولا يُحصَّل منه مليم قبل الرفض.'],
+  },
+  {
+    id: 'price-text-edges',
+    name: 'السعر بخانتين دائمًا',
+    source: `const { formatPrice } = require('./money.js')
+assert.equal(formatPrice(3), '3.00 TND')
+assert.equal(formatPrice(0), '0.00 TND')
+assert.equal(formatPrice(1.005), '1.01 TND')`,
+    steps: ['السعر 3 يُكتب 3.00 TND.', 'المجاني يُكتب 0.00 TND.', 'و1.005 يُكتب 1.01 TND، بتقريب الحساب نفسه.'],
+  },
+  {
+    id: 'loyal-from-five',
+    name: 'الوفي من 5 طلبات',
+    source: `const { loyaltyDiscount } = require('./discount.js')
+const cart = () => ({ items: [{ id: 'tea', price: 20, qty: 1 }] })
+assert.equal(loyaltyDiscount(cart(), { id: 'c1', orders: 5 }).items[0].price, 18)
+assert.equal(loyaltyDiscount(cart(), { id: 'c2', orders: 4 }).items[0].price, 20)`,
+    steps: ['زبون طلب 5 مرات من قبل يأخذ الخصم: 18 بدل 20.', 'زبون طلب 4 مرات فقط يدفع 20.'],
+  },
+  {
+    id: 'low-stock-edges',
+    name: 'القائمة بلا ما نفد',
+    source: `const list = require('./stock.js').lowStock({ tea: 3, bread: 4, salt: 0, rice: 1 })
+assert.ok(list.includes('tea'))
+assert.ok(!list.includes('bread'))
+assert.ok(!list.includes('salt'))
+assert.ok(list.includes('rice'))`,
+    steps: ['صنف بقيت منه 3 قطع يظهر في القائمة.', 'صنف بقيت منه 4 لا يظهر.', 'صنف نفد تمامًا لا يظهر هنا، فله قائمة أخرى.', 'وصنف بقيت منه قطعة واحدة يظهر.'],
+  },
+  {
+    id: 'cancel-too-late',
+    name: 'لا إلغاء بعد خروج السائق',
+    source: `const { canCancel } = require('./orders.js')
+assert.equal(canCancel({ id: 'o1', status: 'paid' }), true)
+assert.equal(canCancel({ id: 'o2', status: 'shipped' }), false)
+assert.equal(canCancel({ id: 'o3', status: 'delivered' }), false)`,
+    steps: ['طلب مدفوع لم يخرج بعد يمكن إلغاؤه.', 'طلب خرج مع السائق (shipped) لا يُلغى.', 'وطلب وصل (delivered) لا يُلغى.'],
   },
 ]

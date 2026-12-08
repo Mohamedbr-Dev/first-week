@@ -18,7 +18,7 @@ const explain = (fn, missionId = 'm1') => ({ type: 'EXPLAIN', missionId, fn })
 describe('شرح سلمى لكل function', () => {
   test('كل function في المشروع لها شرح عربي', () => {
     const all = Object.values(projectFiles).flatMap(explainable)
-    expect(all.length).toBe(16)
+    expect(all.length).toBe(21)
     for (const fn of all) expect(explanations[fn], fn).toMatch(/[؀-ۿ]/)
   })
 

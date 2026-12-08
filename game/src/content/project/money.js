@@ -3,4 +3,9 @@ function round2(n) {
   return Math.round((n + Number.EPSILON) * 100) / 100
 }
 
-module.exports = { round2 }
+// How a price is printed on the receipt.
+function formatPrice(n) {
+  return `${round2(n).toFixed(2)} TND`
+}
+
+module.exports = { round2, formatPrice }
