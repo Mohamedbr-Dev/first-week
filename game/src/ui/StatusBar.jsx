@@ -32,6 +32,7 @@ export function StatusBar({ world, busy, onEndDay, onExport, onImport }) {
         <span className="status__company">{copy.company}</span>
       </div>
 
+      <span className="status__day" data-testid="day">{copy.dayNames[world.week.day - 1]}</span>
       <time className="status__clock" data-testid="clock" aria-label={`${copy.clock} ${formatTime(world.minutes)}`}>
         {formatTime(world.minutes)}
       </time>

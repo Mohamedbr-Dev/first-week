@@ -1,0 +1,59 @@
+import { expect, test } from '@playwright/test'
+import { copy } from '../src/content/copy.js'
+
+const button = (page, name) => page.getByRole('button', { name, exact: true })
+const meter = async (page, name) => Number(await page.getByRole('meter', { name }).getAttribute('aria-valuenow'))
+const summary = (page, day) => page.getByRole('heading', { name: copy.summaryTitle(copy.dayNames[day - 1]) })
+
+async function endDay(page, day) {
+  await button(page, copy.endDay).click()
+  await button(page, copy.yes).click()
+  await expect(summary(page, day)).toBeVisible()
+}
+
+test('من الإثنين إلى الثلاثاء: الثقة تتعافى جزئيًا', async ({ page }) => {
+  await page.goto('/?seed=demo')
+  await expect(page.getByTestId('day')).toHaveText(copy.dayNames[0])
+  await endDay(page, 1)
+  await button(page, copy.nextDayOf(copy.dayNames[1])).click()
+
+  await expect(page.getByTestId('day')).toHaveText(copy.dayNames[1])
+  await expect(page.getByTestId('clock')).toHaveText('09:00')
+  // Three unfinished tickets cost 15 trust; the morning gives half of it back.
+  expect(await meter(page, copy.trust)).toBe(53)
+  expect(await meter(page, copy.satisfaction)).toBe(70)
+})
+
+test('إعادة يوم الثلاثاء تبدأ من صباح الثلاثاء', async ({ page }) => {
+  await page.goto('/?seed=demo')
+  await endDay(page, 1)
+  await button(page, copy.nextDayOf(copy.dayNames[1])).click()
+  await endDay(page, 2)
+  await button(page, copy.replay).click()
+  await expect(page.getByTestId('day')).toHaveText(copy.dayNames[1])
+  expect(await meter(page, copy.trust)).toBe(53)
+})
+
+test('بعد الجمعة: ملخص الأسبوع ثم أسبوع جديد', async ({ page }) => {
+  await page.goto('/?seed=demo')
+  for (let day = 1; day < 5; day++) {
+    await endDay(page, day)
+    await button(page, copy.nextDayOf(copy.dayNames[day])).click()
+  }
+  await endDay(page, 5)
+  const week = page.getByRole('region', { name: copy.weekTitle })
+  for (const name of copy.dayNames) await expect(week).toContainText(name)
+  await expect(button(page, copy.nextDayOf(copy.dayNames[0]))).toHaveCount(0)
+
+  await button(page, copy.newWeek).click()
+  await expect(page.getByTestId('day')).toHaveText(copy.dayNames[0])
+  expect(await meter(page, copy.trust)).toBe(60)
+})
+
+test('الحفظ يبقى بعد إعادة التحميل في منتصف الأسبوع', async ({ page }) => {
+  await page.goto('/?seed=demo')
+  await endDay(page, 1)
+  await button(page, copy.nextDayOf(copy.dayNames[1])).click()
+  await page.reload()
+  await expect(page.getByTestId('day')).toHaveText(copy.dayNames[1])
+})

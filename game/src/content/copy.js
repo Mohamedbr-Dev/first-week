@@ -85,7 +85,8 @@ export const copy = {
   rollbackHelp: 'سريع وآمن، لكنك تخسر ميزة الصباح.',
   hotfixHelp: 'أو اكتب hotfix واعمل deploy: مكسب أكبر، ومخاطرة أكبر.',
 
-  summaryTitle: 'نهاية اليوم',
+  dayNames: ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'],
+  summaryTitle: (day) => `نهاية يوم ${day}`,
   broken: 'ما انكسر',
   saved: 'ما أنقذته',
   nothingBroken: 'لا شيء. يوم نادر.',
@@ -95,8 +96,12 @@ export const copy = {
   nothingSaved: 'لا شيء هذه المرة.',
   lesson: 'ما تعلمته اليوم',
   replay: 'أعد هذا اليوم',
-  nextDay: 'يوم جديد',
-  seed: 'Seed اليوم',
+  nextDayOf: (day) => `اليوم التالي: ${day}`,
+  newWeek: 'أسبوع جديد',
+  weekTitle: 'أسبوعك',
+  weekDay: (saved, broken, unfinished) => `أنقذتَ ${saved}، وانكسر ${broken}، ولم يكتمل ${unfinished}.`,
+  weekLessons: 'ما تعلمته هذا الأسبوع',
+  seed: 'Seed الأسبوع',
 
   clock: 'الساعة',
 

@@ -79,7 +79,7 @@ test('اليوم كاملًا من أول تذكرة إلى الملخص', async
   await setCode(page, fixedPayment)
   await button(page, copy.deploy).click()
 
-  await expect(page.getByRole('heading', { name: copy.summaryTitle })).toBeVisible()
+  await expect(page.getByRole('heading', { name: copy.summaryTitle(copy.dayNames[0]) })).toBeVisible()
   expect(await meter(page, copy.trust)).toBe(60 + 8 + 8 + 10)
   expect(await meter(page, copy.satisfaction)).toBe(70 + 8 + 8 + 10)
   await expect(page.getByText(copy.nothingBroken)).toBeVisible()
@@ -238,7 +238,7 @@ test('التراجع يغلق الحادثة', async ({ page }) => {
   await reviewWell(page)
   await ticket(page, 'm3').click()
   await button(page, copy.rollback).click()
-  await expect(page.getByRole('heading', { name: copy.summaryTitle })).toBeVisible()
+  await expect(page.getByRole('heading', { name: copy.summaryTitle(copy.dayNames[0]) })).toBeVisible()
   expect(await meter(page, copy.satisfaction)).toBe(70 + 8 + 8 - 4)
 })
 
@@ -259,7 +259,7 @@ test('إنهاء اليوم يطلب تأكيدًا', async ({ page }) => {
   await expect(page.getByText(copy.confirmEndDay)).toBeHidden()
   await button(page, copy.endDay).click()
   await button(page, copy.yes).click()
-  await expect(page.getByRole('heading', { name: copy.summaryTitle })).toBeVisible()
+  await expect(page.getByRole('heading', { name: copy.summaryTitle(copy.dayNames[0]) })).toBeVisible()
 })
 
 test('تخزين محظور: اليوم يُلعب والتنبيه ظاهر', async ({ page }) => {

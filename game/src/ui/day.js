@@ -10,6 +10,12 @@ const approved = sites.filter((site) => generated.siteIds.includes(site.id))
 export const buildMissions = (seed, level = null, day = 1, used = []) =>
   generateDay({ seed, level, day, used, sites: approved, patterns, stories, files: projectFiles })
 
+/** The lesson a site teaches, through its pattern. */
+export const lessonOf = (siteId) => {
+  const site = sites.find((s) => s.id === siteId)
+  return patterns.find((p) => p.id === site?.patternId)?.lesson ?? null
+}
+
 export const randomSeed = () => Math.random().toString(36).slice(2, 8)
 
 export function formatTime(minutes) {

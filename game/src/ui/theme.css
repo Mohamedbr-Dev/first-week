@@ -271,3 +271,8 @@ code, .output, .review, .review__row, .files__tab, .editor .cm-scroller { font-v
 .explain__answers { display: grid; gap: 6px; padding: 10px 12px; background: #eef5f2; border-radius: 8px; }
 .explain__answers dt { font-weight: 700; }
 .explain__answers dd { margin: 0; }
+
+/* The week: day name in the status bar, and the summary after Friday */
+.status__day { font-weight: 800; color: var(--soft); }
+.week { display: grid; gap: 8px; padding: 14px 16px; background: var(--card); border: 1.5px solid var(--line); border-radius: 8px; }
+.week__days, .week__lessons { display: grid; gap: 6px; }

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { hiddenChecks, visibleChecks } from '../content/checks.js'
 import { scoreReview } from '../engine/review.js'
 import { runInBrowser } from '../runner/browserRun.js'
-import { levelAfterFirst, newDay, reduce } from '../world/reducer.js'
+import { levelAfterFirst, newDay, reduce, weekAfter } from '../world/reducer.js'
+import { DAYS } from '../world/rules.js'
 import { BACKUP_KEY, SAVE_KEY, importSave, loadWorld, saveWorld } from '../world/save.js'
 import { buildMissions, randomSeed } from './day.js'
 
@@ -15,6 +16,8 @@ function getStorage() {
 }
 
 const freshDay = (seed) => newDay({ seed, missions: buildMissions(seed) })
+const dayOf = (seed, level, week) =>
+  newDay({ seed, level, week, missions: buildMissions(seed, level, week.day, week.used) })
 
 /** First state: the saved day, unless the link asks for another seed. */
 function init(storage) {
@@ -136,10 +139,11 @@ export function useGame() {
     run,
     deploy,
     review,
-    replay: () => load(freshDay(world.seed)),
-    nextDay: () => {
-      load(freshDay(randomSeed()))
-    },
+    /** The same day again, from the same morning. On Monday the level is measured again. */
+    replay: () => load(world.week.day === 1 ? freshDay(world.seed) : dayOf(world.seed, world.level, world.week)),
+    /** The next day of this week, or after Friday a new week. */
+    nextDay: () =>
+      load(world.week.day >= DAYS ? freshDay(randomSeed()) : dayOf(world.seed, world.level, weekAfter(world))),
     /** Back to the day a ?seed= link replaced. */
     restoreDay: () => {
       load(importSave(storage.getItem(BACKUP_KEY)))
