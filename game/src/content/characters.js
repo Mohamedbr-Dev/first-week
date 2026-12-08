@@ -13,6 +13,16 @@ export const lines = {
         'صباح الخير. يومك الأول؟ ممتاز. القاعدة الوحيدة هنا: لا نعمل deploy يوم الجمعة. اليوم ليس الجمعة، للأسف.',
         'أهلًا. الكود الذي ستراه كتبه أشخاص أذكياء ومتعبون. عامله بلطف.',
       ],
+      laterDay: [
+        'صباح الخير. القهوة جاهزة هذه المرة، والـ tickets أيضًا.',
+        'يوم جديد. ياسين وصل قبلي، وهذه علامة سيئة.',
+        'أهلًا من جديد. أمس صار أمس، واليوم عندنا ما يكفي.',
+      ],
+      friday: [
+        'الجمعة. تنبيه ودّي: لا نعمل deploy يوم الجمعة. تنبيه أقل ودًّا: الزبائن لا يعرفون هذه القاعدة.',
+        'آخر يوم في الأسبوع. لنجعله مملًّا، بأجمل معنى للكلمة.',
+        'الجمعة! ما ينكسر اليوم يبقى مكسورًا حتى الإثنين. لا ضغط.',
+      ],
     },
     'new-ticket': {
       base: [
@@ -83,6 +93,11 @@ export const lines = {
         'بقيت أشياء معلّقة اليوم. سأكمل ما أستطيع الليلة، ونتكلم غدًا.',
         'اليوم انتهى قبل أن ننتهي نحن. في المرة القادمة اطلب المساعدة أبكر.',
       ],
+      friday: [
+        'انتهى أسبوعك الأول. لم تهرب، وهذا وحده إنجاز.',
+        'أسبوع كامل! أطفئ الحاسوب، ولا تفتح الـ log في عطلتك.',
+        'أحسنت. الإثنين القادم ستكون أنت من يشرح للمتدرب الجديد.',
+      ],
     },
   },
   yassine: {
@@ -142,13 +157,25 @@ export const lines = {
         'سأخبر الزبائن أننا «نعمل على الأمر». للمرة العاشرة اليوم.',
         'بقيت tickets مفتوحة. سأنام وسماعة الأذن في أذني.',
       ],
+      friday: [
+        'الهاتف صامت أخيرًا. سأذهب إلى البحر وأنسى كلمة «طلب».',
+        'عطلة سعيدة! إن رنّ الهاتف فأنا في بلد آخر.',
+        'أسبوع طويل. شكرًا لأنك بقيت، حتى حين انفجر كل شيء.',
+      ],
     },
   },
 }
 
 export function lineFor({ characterId, situation, world, rng }) {
   const pools = lines[characterId][situation]
+  const day = world.week?.day ?? 1
   const unfinished = world.events.at(-1)?.unfinished > 0
   const exploded = world.events.some((event) => event.type === 'explosion')
-  return rng.pick((unfinished && pools.afterUnfinished) || (exploded && pools.afterExplosion) || pools.base)
+  return rng.pick(
+    (day === 5 && pools.friday) ||
+      (unfinished && pools.afterUnfinished) ||
+      (exploded && pools.afterExplosion) ||
+      (day > 1 && pools.laterDay) ||
+      pools.base,
+  )
 }

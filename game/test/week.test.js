@@ -2,7 +2,9 @@ import { describe, expect, test } from 'vitest'
 import { patterns, sites } from '../src/content/patterns.js'
 import { projectFiles } from '../src/content/project/index.js'
 import { stories } from '../src/content/stories.js'
+import { lines } from '../src/content/characters.js'
 import { generateDay } from '../src/engine/generate.js'
+import { messagesOf } from '../src/ui/messages.js'
 import { newDay, reduce, weekAfter } from '../src/world/reducer.js'
 import * as rules from '../src/world/rules.js'
 import { importSave } from '../src/world/save.js'
@@ -102,5 +104,35 @@ describe('حفظ الإصدار 1', () => {
   test('أسبوع تالف: الحفظ مرفوض', () => {
     const bad = { ...day(), week: { day: 9, used: [], past: [], start: {} } }
     expect(() => importSave(JSON.stringify(bad))).toThrow()
+  })
+})
+
+describe('كلام يعرف اليوم', () => {
+  const pool = (character, situation, variant) => lines[character][situation][variant]
+  const say = (world, from) => messagesOf(world, missions).find((m) => m.from === from)
+  const on = (d) => day({ week: { day: d, used: [], past: [], start: { trust: 60, satisfaction: 70 } } })
+
+  test('الإثنين: ترحيب اليوم الأول', () => expect(pool('salma', 'greet', 'base')).toContain(say(on(1), 'salma').text))
+  test('الثلاثاء: ترحيب يوم عادي', () => expect(pool('salma', 'greet', 'laterDay')).toContain(say(on(2), 'salma').text))
+  test('الجمعة: ترحيب الجمعة', () => expect(pool('salma', 'greet', 'friday')).toContain(say(on(5), 'salma').text))
+  test('نهاية الجمعة: وداع الأسبوع', () => {
+    const farewell = messagesOf(reduce(on(5), END), missions).slice(-2)
+    expect(pool('salma', 'day-end', 'friday')).toContain(farewell[0].text)
+    expect(pool('yassine', 'day-end', 'friday')).toContain(farewell[1].text)
+  })
+})
+
+describe('أسبوع بلا تكرار', () => {
+  test.each([null, 'support', 'solo'])('المستوى %s: 15 مهمة مختلفة في كل بذرة', (level) => {
+    for (let i = 0; i < 40; i++) {
+      const used = []
+      for (let d = 1; d <= rules.DAYS; d++) used.push(...generate({ seed: `w${i}`, day: d, level, used }).map((m) => m.siteId))
+      expect(new Set(used).size, `w${i}`).toBe(15)
+    }
+  })
+
+  test('الأنماط الجديدة لا تظهر يوم الإثنين', () => {
+    for (let i = 0; i < 40; i++)
+      for (const m of generate({ seed: `w${i}`, level: 'solo' })) expect(sites.find((s) => s.id === m.siteId).earliestDay).toBeUndefined()
   })
 })

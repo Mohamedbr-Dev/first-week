@@ -26,7 +26,7 @@ export function messagesOf(world, missions) {
     const mission = missions.find((m) => m.id === event.missionId)
     // Only what had happened by then may colour the line.
     // (and, for the farewell, whether work was left).
-    const past = { events: world.events.slice(0, event.type === 'day-end' ? index + 1 : index) }
+    const past = { week: world.week, events: world.events.slice(0, event.type === 'day-end' ? index + 1 : index) }
     const say = (characterId, situation, extra) => ({
       id: `${index}-${characterId}`,
       at: event.at,

@@ -68,6 +68,66 @@ const fixes = {
     'عودة مبكرة فارغة': (s) =>
       s.replace('const receipt = await', 'if (ledger.has(order.id)) return null\n  const receipt = await'),
   },
+  'bug-last-unit': {
+    'مقارنة معكوسة': (s) => s.replace('if (available <= qty) {', 'if (qty > available) {'),
+    'طرح ثم مقارنة': (s) => s.replace('if (available <= qty) {', 'if (available - qty < 0) {'),
+  },
+  'bug-reserve-all': {
+    'إعادة رمي الخطأ': (s) => s.replace("console.log('skipped', item.id, error.message)", 'throw error'),
+    'خطأ جديد بالرسالة نفسها': (s) =>
+      s.replace(
+        "console.log('skipped', item.id, error.message)",
+        "console.log('skipped', item.id, error.message)\n      throw new Error(error.message)",
+      ),
+  },
+  'bug-clear-early': {
+    'الإفراغ بعد الدفع': (s) =>
+      s.replace(
+        '  carts.set(keyOf(customer), { ...cart, items: [] })\n  const receipt = await pay(cart)\n',
+        '  const receipt = await pay(cart)\n  carts.set(keyOf(customer), { items: [] })\n',
+      ),
+    'إرجاع السلة عند الفشل': (s) =>
+      s.replace(
+        '  const receipt = await pay(cart)\n',
+        '  let receipt\n  try {\n    receipt = await pay(cart)\n  } catch (error) {\n    carts.set(keyOf(customer), cart)\n    throw error\n  }\n',
+      ),
+  },
+  'pr-service-fee': {
+    'علامة +': (s) => s.replace('const service = settings.serviceFee ?? 0', 'const service = +(settings.serviceFee ?? 0)'),
+    parseFloat: (s) => s.replace('const service = settings.serviceFee ?? 0', 'const service = parseFloat(settings.serviceFee) || 0'),
+  },
+  'pr-quote-cache': {
+    'دمج بفاصل': (s) => s.replace('const key = city', "const key = city + '|' + kilos"),
+    'JSON مفتاحًا': (s) => s.replace('const key = city', 'const key = JSON.stringify([city, Number(kilos)])'),
+  },
+  'pr-ledger-early': {
+    'حذف عند الفشل': (s) =>
+      s.replace(
+        '  const receipt = await withRetry(() => gateway.charge(order.total), 2)\n',
+        '  let receipt\n  try {\n    receipt = await withRetry(() => gateway.charge(order.total), 2)\n  } catch (error) {\n    ledger.delete(order.id)\n    throw error\n  }\n',
+      ),
+    'التسجيل بعد النجاح': (s) =>
+      s.replace(
+        '  ledger.add(order.id)\n  const receipt = await withRetry(() => gateway.charge(order.total), 2)\n',
+        '  const receipt = await withRetry(() => gateway.charge(order.total), 2)\n  ledger.add(order.id)\n',
+      ),
+  },
+  'inc-retry-count': {
+    'حد زائد واحد': (s) => s.replace('attempt < times', 'attempt < times + 1'),
+    'العدّ من الصفر': (s) => s.replace('let attempt = 1; attempt < times', 'let attempt = 0; attempt < times'),
+  },
+  'inc-quote-text': {
+    parseFloat: (s) => s.replace('const weight = kilos + PACKAGING_KG', 'const weight = parseFloat(kilos) + PACKAGING_KG'),
+    'علامة +': (s) => s.replace('const weight = kilos + PACKAGING_KG', 'const weight = +kilos + PACKAGING_KG'),
+  },
+  'inc-retry-swallow': {
+    'خطأ جديد': (s) => s.replace('  return undefined\n', '  throw new Error(lastError.message)\n'),
+    'Promise مرفوض': (s) => s.replace('  return undefined\n', '  return Promise.reject(lastError)\n'),
+  },
+  'inc-shared-cart': {
+    'المعرّف نصًا': (s) => s.replace('(customer) => customer.type', '(customer) => String(customer.id)'),
+    'النوع والمعرّف': (s) => s.replace('(customer) => customer.type', '(customer) => `${customer.type}:${customer.id}`'),
+  },
 }
 
 describe('إصلاحات بديلة صحيحة', () => {

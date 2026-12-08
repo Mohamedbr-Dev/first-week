@@ -3,9 +3,11 @@ import { hiddenChecks, visibleChecks } from '../src/content/checks.js'
 import { projectFiles } from '../src/content/project/index.js'
 import { runInNode } from '../src/runner/nodeRun.js'
 
-test('ثمانية ملفات بنهايات أسطر LF', () => {
+test('أحد عشر ملفًا بنهايات أسطر LF', () => {
   expect(Object.keys(projectFiles).sort()).toEqual(
-    ['cart', 'discount', 'money', 'orders', 'payment', 'retry', 'shipping', 'stock'].map((n) => `${n}.js`),
+    ['cart', 'checkout', 'discount', 'money', 'orders', 'payment', 'quotes', 'retry', 'sessions', 'shipping', 'stock'].map(
+      (n) => `${n}.js`,
+    ),
   )
   expect(Object.values(projectFiles).join('')).not.toContain('\r')
 })

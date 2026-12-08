@@ -64,6 +64,30 @@ assert.equal(result.receipt, 'r1')`,
 const order = await placeOrder({ id: 'o1', total: 12 }, { gateway: { charge: async () => 'r1' }, ledger: new Set() })
 assert.equal(order.status, 'paid')`,
   },
+  {
+    id: 'checkout-total',
+    name: 'مجموع الطلب مع التوصيل',
+    source: `const { orderTotal, reserveAll } = require('./checkout.js')
+assert.equal(orderTotal({ items: [{ id: 'tea', price: 10, qty: 2 }] }), 27)
+assert.equal(reserveAll({ tea: 3 }, { items: [{ id: 'tea', qty: 2 }] }).tea, 1)`,
+  },
+  {
+    id: 'quote',
+    name: 'سعر التوصيل',
+    source: `const { deliveryQuote } = require('./quotes.js')
+assert.equal(deliveryQuote('tunis', 2).price, 10)
+assert.equal(deliveryQuote('remote', 2).price, 20)`,
+  },
+  {
+    id: 'session-cart',
+    name: 'سلة الزبون ودفعها',
+    source: `const { addToCart, cartFor, checkout } = require('./sessions.js')
+const customer = { id: 'c1', type: 'guest' }
+addToCart(customer, { id: 'tea', price: 4, qty: 1 })
+assert.equal(cartFor(customer).items.length, 1)
+assert.equal(await checkout(customer, async () => 'r1'), 'r1')
+assert.equal(cartFor(customer).items.length, 0)`,
+  },
 ]
 
 export const hiddenChecks = [
@@ -178,5 +202,91 @@ assert.equal(message, 'out of stock')`,
 let calls = 0
 await assert.rejects(withRetry(async () => { calls++; throw new Error('down') }, 3))
 assert.equal(calls, 3)`,
+  },
+  {
+    id: 'last-unit',
+    name: 'آخر قطعة في المخزون تُباع',
+    source: `const { reserve } = require('./stock.js')
+assert.equal(reserve({ tea: 2 }, 'tea', 2).tea, 0)`,
+    steps: ['يمكن حجز آخر قطعتين في المخزون، فيبقى 0.'],
+  },
+  {
+    id: 'charge-retries',
+    name: 'انقطاع واحد لا يُفشل الدفع',
+    source: `const { placeOrder } = require('./orders.js')
+let calls = 0
+const gateway = { charge: async () => { if (++calls === 1) throw new Error('network'); return 'r1' } }
+const order = await placeOrder({ id: 'o1', total: 12 }, { gateway, ledger: new Set() })
+assert.equal(order.status, 'paid')`,
+    steps: ['انقطاع واحد في الشبكة لا يمنع الدفع: المحاولة الثانية تنجح.'],
+  },
+  {
+    id: 'service-fee-text',
+    name: 'رسوم الخدمة من صفحة الإعدادات',
+    source: `const { orderTotal } = require('./checkout.js')
+const cart = { items: [{ id: 'tea', price: 10, qty: 2 }] }
+assert.equal(orderTotal(cart, { serviceFee: '1.5' }), 28.5)
+assert.equal(orderTotal(cart, { serviceFee: 2 }), 29)`,
+    steps: ['رسوم خدمة مكتوبة نصًا، «1.5»، تُجمع كرقم: 20 و7 و1.5 تعطي 28.5.', 'رسوم خدمة رقمية، 2، تُجمع كذلك: 29.'],
+  },
+  {
+    id: 'quote-from-form',
+    name: 'الوزن من صفحة الطلب',
+    source: `const { deliveryQuote } = require('./quotes.js')
+assert.equal(deliveryQuote('tunis', '2').price, 10)`,
+    steps: ['وزن يصل نصًا، «2»، يعطي السعر نفسه الذي يعطيه الرقم 2: أي 10.'],
+  },
+  {
+    id: 'quote-per-weight',
+    name: 'لكل وزن سعره',
+    source: `const { deliveryQuote } = require('./quotes.js')
+assert.equal(deliveryQuote('tunis', 1).price, 8)
+assert.equal(deliveryQuote('tunis', 3).price, 12)
+assert.equal(deliveryQuote('remote', 1).price, 18)`,
+    steps: ['طرد بكيلو واحد إلى تونس يكلّف 8.', 'بعده طرد بثلاثة كيلوغرامات إلى تونس يكلّف 12، لا سعر الطرد الأول.', 'وطرد بكيلو واحد إلى منطقة بعيدة يكلّف 18.'],
+  },
+  {
+    id: 'reserve-all-out-of-stock',
+    name: 'لا طلب بصنف غير متوفر',
+    source: `const { reserveAll } = require('./checkout.js')
+let message = 'no error'
+try { reserveAll({ tea: 1, bread: 5 }, { items: [{ id: 'bread', qty: 1 }, { id: 'tea', qty: 2 }] }) } catch (error) { message = error.message }
+assert.equal(message, 'out of stock')`,
+    steps: ['طلب فيه صنف غير متوفر يُرفض كله بخطأ out of stock.'],
+  },
+  {
+    id: 'own-cart',
+    name: 'لكل زبون سلته',
+    source: `const { addToCart, cartFor } = require('./sessions.js')
+const first = { id: 'c1', type: 'guest' }
+const second = { id: 'c2', type: 'guest' }
+addToCart(first, { id: 'tea', price: 4, qty: 1 })
+assert.equal(cartFor(second).items.length, 0)
+assert.equal(cartFor(first).items.length, 1)`,
+    steps: ['زبون جديد لا يرى في سلته ما أضافه زبون آخر.', 'والزبون الأول يجد الشاي في سلته.'],
+  },
+  {
+    id: 'cart-kept-on-decline',
+    name: 'بطاقة مرفوضة لا تفرغ السلة',
+    source: `const { addToCart, cartFor, checkout } = require('./sessions.js')
+const customer = { id: 'c1', type: 'member' }
+addToCart(customer, { id: 'tea', price: 4, qty: 1 })
+try { await checkout(customer, async () => { throw new Error('card declined') }) } catch { /* expected */ }
+assert.equal(cartFor(customer).items.length, 1)`,
+    steps: ['بعد بطاقة مرفوضة تبقى السلة كما كانت، ليحاول الزبون ببطاقة أخرى.'],
+  },
+  {
+    id: 'failed-charge-retry',
+    name: 'دفع فشل يمكن إعادته',
+    source: `const { placeOrder } = require('./orders.js')
+const ledger = new Set()
+const declined = { charge: async () => { throw new Error('card declined') } }
+try { await placeOrder({ id: 'o1', total: 12 }, { gateway: declined, ledger }) } catch { /* expected */ }
+let charges = 0
+const working = { charge: async () => { charges++; return 'r1' } }
+const order = await placeOrder({ id: 'o1', total: 12 }, { gateway: working, ledger })
+assert.equal(charges, 1)
+assert.equal(order.status, 'paid')`,
+    steps: ['بعد بطاقة مرفوضة، يُحصّل الطلب نفسه حين يعيد الزبون المحاولة ببطاقة أخرى.', 'ويصبح الطلب مدفوعًا.'],
   },
 ]

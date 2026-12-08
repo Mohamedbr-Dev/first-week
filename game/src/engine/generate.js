@@ -20,7 +20,7 @@ export function generateDay({ seed, day = 1, level, used = [], sites, patterns, 
   const daySeed = day === 1 ? seed : `${seed}:${day}`
 
   return KINDS.map((kind, index) => {
-    const ofKind = sites.filter((site) => site.kind === kind)
+    const ofKind = sites.filter((site) => site.kind === kind && (site.earliestDay ?? 1) <= day)
     if (!ofKind.length) throw new Error(`no ${kind} site`)
     const fresh = ofKind.filter((site) => !used.includes(site.id))
     const options = nearest(fresh.length ? fresh : ofKind, wanted[index])

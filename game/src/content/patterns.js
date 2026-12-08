@@ -39,7 +39,97 @@ export const patterns = [
       'العملية الـ `idempotent` تسأل «هل فعلت هذا من قبل؟» قبل أن تفعل.',
     ],
   },
+  {
+    id: 'off-by-one',
+    lesson: 'الحدود هي حيث تختبئ الأخطاء. اسأل دائمًا: ماذا يحدث عند الحد نفسه، لا قبله ولا بعده؟',
+    hints: [
+      'جرّب الحالة على الحد بالضبط: آخر قطعة، أو آخر محاولة.',
+      'اقرأ كل مقارنة في الملف، وقل بصوت عالٍ: هل الحد نفسه داخل أم خارج؟',
+      'الفرق بين < و <= حرف واحد، ونتيجته زبون غاضب.',
+    ],
+  },
+  {
+    id: 'text-plus-number',
+    lesson: 'ما يصل من form أو من الإعدادات قد يكون نصًا. حوّله إلى رقم قبل أن تجمع، وإلا ألصقته بدل أن تجمعه.',
+    hints: [
+      'جرّب بالقيمة كما تصل فعلًا من الصفحة، لا كما تتمنى أن تصل.',
+      'اطبع النتيجة الغريبة. هل تشبه رقمين ملتصقين؟',
+      'علامة + بين `string` و`number` تلصق ولا تجمع: «2» و0.5 تصبحان «20.5».',
+    ],
+  },
+  {
+    id: 'swallowed-error',
+    lesson: 'الخطأ الذي تخفيه لا يختفي، بل يظهر لاحقًا في مكان أسوأ. إن لم تعرف ماذا تفعل به، اتركه يصعد.',
+    hints: [
+      'ماذا يحدث حين يفشل كل شيء؟ جرّب الحالة التي لا تنجح أبدًا.',
+      'ابحث عن مكان يتوقف فيه الخطأ. ماذا يحدث له بعد ذلك؟',
+      'الـ `catch` الذي يطبع الخطأ، أو الذي يرجع شيئًا عاديًا، يجعل من فوقه يظن أن كل شيء نجح.',
+    ],
+  },
+  {
+    id: 'cache-key',
+    lesson: 'مفتاح الـ `cache` يجب أن يحمل كل ما يغيّر النتيجة. إن نقص شيء منه، أخذ زبون نتيجة زبون آخر.',
+    hints: [
+      'جرّب طلبين مختلفين قليلًا، واحدًا بعد الآخر. هل أخذ الثاني نتيجة الأول؟',
+      'انظر إلى المفتاح الذي يُحفظ به كل شيء. ما الذي يغيّر النتيجة ولا يظهر فيه؟',
+      'الـ `cache` يجيب عن سؤال واحد: «هل رأيت هذا من قبل؟». إن كان المفتاح ناقصًا، أجاب نعم وهو مخطئ.',
+    ],
+  },
+  {
+    id: 'state-before-success',
+    lesson: 'لا تسجّل أن شيئًا تمّ قبل أن يتم فعلًا. إن فشلت العملية بعدها، بقي السجل يقول غير الحقيقة.',
+    hints: [
+      'جرّب الحالة التي يفشل فيها الدفع، ثم حاول مرة أخرى.',
+      'رتّب الأسطر في رأسك: ماذا يُسجَّل، ومتى، وماذا لو توقف كل شيء بينهما؟',
+      'السجل الذي يُكتب قبل النجاح يصدّق نفسه: «دفعتُ»، والبنك لم يأخذ شيئًا.',
+    ],
+  },
 ]
+
+const checkoutBefore = `const { subtotal } = require('./cart.js')
+const { round2 } = require('./money.js')
+const { shippingFee } = require('./shipping.js')
+const { reserve } = require('./stock.js')
+
+function orderTotal(cart) {
+  const sum = subtotal(cart)
+  return round2(sum + shippingFee(sum))
+}
+
+// Reserves every item of the cart, or throws and reserves nothing.
+function reserveAll(stock, cart) {
+  let left = stock
+  for (const item of cart.items) {
+    left = reserve(left, item.id, item.qty)
+  }
+  return left
+}
+
+module.exports = { orderTotal, reserveAll }
+`
+
+const quotesBefore = `const { round2 } = require('./money.js')
+
+const PACKAGING_KG = 0.5
+
+// city is 'tunis' or 'remote'. kilos may arrive as text from the order form.
+function deliveryQuote(city, kilos) {
+  const weight = Number(kilos) + PACKAGING_KG
+  return { city, price: round2(5 + weight * 2 + (city === 'remote' ? 10 : 0)) }
+}
+
+module.exports = { deliveryQuote }
+`
+
+const paymentBefore = `const { withRetry } = require('./retry.js')
+
+async function chargeOnce(order, gateway) {
+  const receipt = await withRetry(() => gateway.charge(order.total), 2)
+  return { orderId: order.id, receipt }
+}
+
+module.exports = { chargeOnce }
+`
 
 const shippingBefore = `const STANDARD_FEE = 7
 
@@ -160,6 +250,147 @@ export const sites = [
 `,
     replace: '',
     symptomCheckId: 'no-double-charge',
+    expectVisible: 'pass',
+  },
+  // From here on the sites appear from Tuesday, so a Monday link stays as it was in phase 1.
+  {
+    id: 'bug-last-unit',
+    kind: 'bug',
+    difficulty: 1,
+    earliestDay: 2,
+    patternId: 'off-by-one',
+    file: 'stock.js',
+    find: 'if (available < qty) {',
+    replace: 'if (available <= qty) {',
+    symptomCheckId: 'last-unit',
+    expectVisible: 'pass',
+  },
+  {
+    id: 'bug-reserve-all',
+    kind: 'bug',
+    difficulty: 2,
+    earliestDay: 2,
+    patternId: 'swallowed-error',
+    file: 'checkout.js',
+    find: `    left = reserve(left, item.id, item.qty)
+`,
+    replace: `    try {
+      left = reserve(left, item.id, item.qty)
+    } catch (error) {
+      console.log('skipped', item.id, error.message)
+    }
+`,
+    symptomCheckId: 'reserve-all-out-of-stock',
+    expectVisible: 'pass',
+  },
+  {
+    id: 'bug-clear-early',
+    kind: 'bug',
+    difficulty: 2,
+    earliestDay: 2,
+    patternId: 'state-before-success',
+    file: 'sessions.js',
+    find: `  const receipt = await pay(cart)
+  carts.set(keyOf(customer), { ...cart, items: [] })
+`,
+    replace: `  carts.set(keyOf(customer), { ...cart, items: [] })
+  const receipt = await pay(cart)
+`,
+    symptomCheckId: 'cart-kept-on-decline',
+    expectVisible: 'pass',
+  },
+  {
+    id: 'pr-service-fee',
+    kind: 'pr',
+    difficulty: 1,
+    earliestDay: 2,
+    patternId: 'text-plus-number',
+    file: 'checkout.js',
+    find: 'const service = Number(settings.serviceFee ?? 0)',
+    replace: 'const service = settings.serviceFee ?? 0',
+    symptomCheckId: 'service-fee-text',
+    expectVisible: 'pass',
+    prBefore: checkoutBefore,
+  },
+  {
+    id: 'pr-quote-cache',
+    kind: 'pr',
+    difficulty: 2,
+    earliestDay: 2,
+    patternId: 'cache-key',
+    file: 'quotes.js',
+    find: 'const key = `${city}:${kilos}`',
+    replace: 'const key = city',
+    symptomCheckId: 'quote-per-weight',
+    expectVisible: 'pass',
+    prBefore: quotesBefore,
+  },
+  {
+    id: 'pr-ledger-early',
+    kind: 'pr',
+    difficulty: 2,
+    earliestDay: 2,
+    patternId: 'state-before-success',
+    file: 'payment.js',
+    find: `  const receipt = await withRetry(() => gateway.charge(order.total), 2)
+  ledger.add(order.id)
+`,
+    replace: `  ledger.add(order.id)
+  const receipt = await withRetry(() => gateway.charge(order.total), 2)
+`,
+    symptomCheckId: 'failed-charge-retry',
+    expectVisible: 'pass',
+    prBefore: paymentBefore,
+  },
+  {
+    id: 'inc-retry-count',
+    kind: 'incident',
+    difficulty: 2,
+    earliestDay: 2,
+    patternId: 'off-by-one',
+    file: 'retry.js',
+    find: 'attempt <= times',
+    replace: 'attempt < times',
+    symptomCheckId: 'charge-retries',
+    expectVisible: 'pass',
+  },
+  {
+    id: 'inc-quote-text',
+    kind: 'incident',
+    difficulty: 1,
+    earliestDay: 2,
+    patternId: 'text-plus-number',
+    file: 'quotes.js',
+    find: 'const weight = Number(kilos) + PACKAGING_KG',
+    replace: 'const weight = kilos + PACKAGING_KG',
+    symptomCheckId: 'quote-from-form',
+    expectVisible: 'pass',
+  },
+  {
+    id: 'inc-retry-swallow',
+    kind: 'incident',
+    difficulty: 2,
+    earliestDay: 2,
+    patternId: 'swallowed-error',
+    file: 'retry.js',
+    find: `  throw lastError
+`,
+    replace: `  console.log('all attempts failed', lastError)
+  return undefined
+`,
+    symptomCheckId: 'declined-not-paid',
+    expectVisible: 'pass',
+  },
+  {
+    id: 'inc-shared-cart',
+    kind: 'incident',
+    difficulty: 1,
+    earliestDay: 2,
+    patternId: 'cache-key',
+    file: 'sessions.js',
+    find: 'const keyOf = (customer) => customer.id',
+    replace: 'const keyOf = (customer) => customer.type',
+    symptomCheckId: 'own-cart',
     expectVisible: 'pass',
   },
 ]
