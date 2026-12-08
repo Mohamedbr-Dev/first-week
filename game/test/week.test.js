@@ -4,7 +4,7 @@ import { projectFiles } from '../src/content/project/index.js'
 import { stories } from '../src/content/stories.js'
 import { lines } from '../src/content/characters.js'
 import { generateDay } from '../src/engine/generate.js'
-import { messagesOf } from '../src/ui/messages.js'
+import { messagesOf, questionOutcome } from '../src/ui/messages.js'
 import { newDay, reduce, weekAfter } from '../src/world/reducer.js'
 import * as rules from '../src/world/rules.js'
 import { importSave } from '../src/world/save.js'
@@ -188,5 +188,44 @@ describe('ترتيب فتح المهام في يوم من أربع', () => {
   test('حفظ يوم من أربع يُقرأ', () => {
     const w = { ...start, week: { ...start.week, day: 3 } }
     expect(Object.values(importSave(JSON.stringify(w)).missions).map((m) => m.kind)).toEqual(['bug', 'pr', 'feature', 'incident'])
+  })
+})
+
+describe('أسئلة الطلب الغامض', () => {
+  const questions = [
+    { text: 'Q0', answer: 'A0' },
+    { text: 'Q1', answer: 'A1', key: true },
+    { text: 'Q2', answer: 'A2' },
+  ]
+  const vague = [
+    { id: 'm1', siteId: 'v', kind: 'vague', files: {}, hints: [], lesson: 'L', story: { from: 'salma', subject: 'S', body: 'B', questions } },
+    ...missions.slice(1),
+  ]
+  const start = newDay({ seed: 's', missions: vague })
+  const ask = (w, question, missionId = 'm1') => reduce(w, { type: 'REQUEST', missionId, question })
+
+  test('السؤال يُسجَّل ويكلّف 10 دقائق', () => {
+    const w = ask(start, 1)
+    expect(w.missions.m1.requested).toEqual([1])
+    expect(w.minutes - start.minutes).toBe(rules.COST.REQUEST)
+    expect(w.events.at(-1)).toMatchObject({ type: 'requested', missionId: 'm1', question: 1 })
+  })
+  test.each([[3], [-1], [1.5], ['1']])('سؤال غير موجود %s لا يغيّر شيئًا', (q) => expect(ask(start, q)).toBe(start))
+  test('السؤال نفسه مرتين لا يكلّف مرتين', () => {
+    const once = ask(start, 0)
+    expect(ask(once, 0)).toBe(once)
+  })
+  test('مهمة ليست طلبًا غامضًا لا تُسأل', () => {
+    const plain = newDay({ seed: 's', missions })
+    expect(ask(plain, 0)).toBe(plain)
+  })
+  test('الجواب رسالة من صاحب الطلب', () => {
+    const answer = messagesOf(ask(start, 2), vague).at(-1)
+    expect(answer).toMatchObject({ from: 'salma', question: 'Q2', text: 'A2', missionId: 'm1' })
+  })
+  test('الملخص يعرف إن سُئل السؤال الصحيح', () => {
+    expect(questionOutcome(undefined, questions)).toBeNull()
+    expect(questionOutcome([0, 2], questions)).toBe(false)
+    expect(questionOutcome([0, 1], questions)).toBe(true)
   })
 })

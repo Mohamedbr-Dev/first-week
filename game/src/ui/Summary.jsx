@@ -4,7 +4,7 @@ import { summaryOf, weekAfter } from '../world/reducer.js'
 import { DAYS } from '../world/rules.js'
 import { lessonOf } from './day.js'
 import { Message } from './Messages.jsx'
-import { messagesOf } from './messages.js'
+import { messagesOf, questionOutcome } from './messages.js'
 import { Glossary, Rich } from './Rich.jsx'
 
 function MissionList({ title, ids, missions, empty, mark }) {
@@ -87,6 +87,13 @@ export function Summary({ world, missions, onReplay, onNextDay }) {
         <MissionList title={copy.saved} ids={saved} missions={missions} empty={copy.nothingSaved} mark="✓" />
         {unfinished.length > 0 && <MissionList title={copy.unfinished} ids={unfinished} missions={missions} mark="–" />}
       </div>
+      {missions
+        .filter((m) => m.kind === 'vague')
+        .map((m) => (
+          <p key={m.id} className="summary__question">
+            <b>{copy.kinds.vague}</b>: {copy.questionOutcome[questionOutcome(world.missions[m.id].requested, m.story.questions)]}
+          </p>
+        ))}
       {lesson && (
         <section className="lesson">
           <h2 className="heading">{copy.lesson}</h2>

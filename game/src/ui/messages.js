@@ -20,6 +20,12 @@ function explosionMessage(say, cause) {
   return say('yassine', 'explosion', report ? { ...mood, hint: report } : mood)
 }
 
+/** For the summary: true if the question that mattered was asked, false if only others, null if none. */
+export function questionOutcome(requested, questions) {
+  if (!requested?.length) return null
+  return requested.some((index) => questions[index]?.key === true)
+}
+
 /** Messages are derived from events, so they never need saving. */
 export function messagesOf(world, missions) {
   return world.events.flatMap((event, index) => {
@@ -46,6 +52,10 @@ export function messagesOf(world, missions) {
       }
       case 'asked':
         return [say('salma', 'hint', { hint: mission.hints[event.hint] })]
+      case 'requested': {
+        const { text, answer } = mission.story.questions[event.question]
+        return [{ id: `${index}-answer`, at: event.at, from: mission.story.from, missionId: event.missionId, question: text, text: answer }]
+      }
       case 'explained':
         return [say('salma', 'explain', { subject: event.fn, hint: explanations[event.fn] })]
       case 'good':

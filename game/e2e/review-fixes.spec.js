@@ -1,6 +1,13 @@
 // Regression tests for the phase 1 review.
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { copy } from '../src/content/copy.js'
+
+// The rest of a project file, from `marker` on: a rewrite of one function keeps the others.
+const restOf = (file, marker) =>
+  marker + readFileSync(new URL(`../src/content/project/${file}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n').split(marker)[1]
+const stockRest = restOf('stock.js', '// Products to order')
+const discountRest = restOf('discount.js', '// Items bought')
 
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 const clock = (page) => page.getByTestId('clock').innerText()
@@ -89,10 +96,10 @@ test('كسر شيء آخر: الملاحظة تقول ما هو', async ({ page 
 function applyDiscount(cart, percent) {
   return { ...cart, items: cart.items.map((i) => ({ ...i, price: round2(i.price * (1 - percent / 100)) })) }
 }
-module.exports = { applyDiscount }`,
+${discountRest}`,
   )
   await openFile(page, 'stock.js')
-  await setCode(page, 'function reserve(stock, id, qty) { return { ...stock, [id]: stock[id] - qty } }\nmodule.exports = { reserve }')
+  await setCode(page, `function reserve(stock, id, qty) { return { ...stock, [id]: stock[id] - qty } }\n${stockRest}`)
   await button(page, copy.deploy).click()
   await ticket(page, 'm2').click()
   for (let i = 0; i < 3; i++) await button(page, copy.ask).click()

@@ -172,6 +172,14 @@ const handlers = {
     return advance(log(told, 'explained', missionId, { fn }), rules.COST.EXPLAIN)
   },
 
+  REQUEST(world, mission, { missionId, question }) {
+    const requested = mission.requested ?? []
+    const valid = Number.isInteger(question) && question >= 0 && question < rules.QUESTIONS
+    if (mission.kind !== 'vague' || !valid || requested.includes(question)) return world
+    const asked = patch(world, missionId, { requested: [...requested, question] })
+    return advance(log(asked, 'requested', missionId, { question }), rules.COST.REQUEST)
+  },
+
   DEPLOY(world, mission, { missionId, healthy, cause = 'symptom', check, progress }) {
     if (!isCode(mission)) return world
     world = schedule(world, rules.COST.DEPLOY, {

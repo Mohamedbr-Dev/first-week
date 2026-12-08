@@ -271,6 +271,13 @@ code, .output, .review, .review__row, .files__tab, .editor .cm-scroller { font-v
 .explain__answers { display: grid; gap: 6px; padding: 10px 12px; background: #eef5f2; border-radius: 8px; }
 .explain__answers dt { font-weight: 700; }
 .explain__answers dd { margin: 0; }
+.questions { display: grid; gap: 8px; margin-block: 8px; font-size: 14px; }
+.questions__ask { display: grid; justify-items: start; gap: 6px; padding: 10px 12px; border: 2px dashed var(--soft); border-radius: 8px; }
+.questions__ask p { margin: 0; font-weight: 700; }
+.questions__answers { display: grid; gap: 6px; padding: 10px 12px; background: #eef5f2; border-radius: 8px; margin: 0; }
+.questions__answers dt { font-weight: 700; }
+.questions__answers dd { margin: 0; }
+.message__question { color: var(--soft); font-style: italic; }
 
 /* The week: day name in the status bar, and the summary after Friday */
 .status__day { font-weight: 800; color: var(--soft); }

@@ -70,6 +70,14 @@ export const copy = {
   glossaryTitle: 'مصطلحات',
   explainTitle: 'اسأل سلمى ماذا تفعل:',
   explainedTitle: 'ما شرحته سلمى',
+  requestTitle: (name) => `الطلب ناقص؟ اسأل ${name}:`,
+  requestedTitle: (name) => `ما قاله ${name}`,
+  youAsked: (question) => `سألتَ: «${question}»`,
+  questionOutcome: {
+    true: 'سألتَ السؤال الذي يكشف الشرط قبل أن تكتب.',
+    false: 'سألتَ، لكن السؤال الذي يكشف الشرط بقي دون جواب.',
+    null: 'كتبتَ دون أن تسأل صاحب الطلب.',
+  },
 
   reviewHelp: 'انقر على السطر الذي ترى فيه مشكلة لتعليمه، ثم اتخذ قرارك. علّم المشكلة وحدها: العلامات الزائدة تربك زميلك.',
   approve: 'Approve',

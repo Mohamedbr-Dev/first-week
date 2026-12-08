@@ -3,6 +3,7 @@ import { characters } from '../content/characters.js'
 import { copy } from '../content/copy.js'
 import { COST, MAX_HINTS } from '../world/rules.js'
 import { symptomReport } from './messages.js'
+import { Questions } from './Questions.jsx'
 import { Glossary, Rich } from './Rich.jsx'
 
 /** The cost is decoration for the eye; the button's accessible name stays short. */
@@ -88,7 +89,7 @@ function CodeActions({ busy, runLabel, onRun, onDeploy }) {
 }
 
 export function TicketPanel(props) {
-  const { mission, state, busy, onAsk, onRollback } = props
+  const { mission, state, busy, onAsk, onRollback, onRequest } = props
   const { from, subject, body } = mission.story
   const open = state.status === 'open'
   const hints = mission.hints.slice(0, state.hintsUsed)
@@ -106,6 +107,10 @@ export function TicketPanel(props) {
       </div>
 
       {open && state.exploded && <ExplosionNote cause={state.cause} />}
+
+      {mission.kind === 'vague' && (
+        <Questions story={mission.story} requested={state.requested ?? []} disabled={busy || !open} onRequest={onRequest} />
+      )}
 
       {open ? (
         <div className="actions" onClickCapture={ignoreRepeatClick} onKeyDownCapture={ignoreHeldKey}>

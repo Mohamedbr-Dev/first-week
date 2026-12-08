@@ -57,3 +57,31 @@ test('الحفظ يبقى بعد إعادة التحميل في منتصف ال�
   await page.reload()
   await expect(page.getByTestId('day')).toHaveText(copy.dayNames[1])
 })
+
+test('الخميس: طلب غامض رابعًا، وسؤال صاحبه قبل الكود', async ({ page }) => {
+  await page.goto('/?seed=demo')
+  for (let day = 1; day < 4; day++) {
+    await endDay(page, day)
+    await button(page, copy.nextDayOf(copy.dayNames[day])).click()
+  }
+  await expect(page.getByTestId('day')).toHaveText(copy.dayNames[3])
+
+  // Ship the bug and wave the PR through, to reach the third ticket.
+  await button(page, copy.deploy).click()
+  await page.getByRole('button', { name: /^افتح: / }).click()
+  await button(page, copy.approve).click()
+  await page.getByRole('button', { name: /^افتح: / }).click()
+  await expect(page.locator('.label__kind')).toHaveText(copy.kinds.vague)
+
+  const clock = await page.getByTestId('clock').textContent()
+  const first = page.locator('.questions__ask button').first()
+  const question = (await first.textContent()).replace(/\s*\d+ د.*$/, '').trim()
+  await first.click()
+  await expect(page.locator('.questions__answers dt')).toHaveText(question)
+  await expect(page.locator('.questions__ask button')).toHaveCount(2)
+  await expect(page.getByRole('log')).toContainText(copy.youAsked(question))
+  await expect(page.getByTestId('clock')).not.toHaveText(clock)
+
+  await endDay(page, 4)
+  await expect(page.locator('.summary__question')).toContainText(copy.kinds.vague)
+})

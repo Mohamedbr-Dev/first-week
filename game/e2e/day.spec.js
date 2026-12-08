@@ -1,5 +1,11 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { copy } from '../src/content/copy.js'
+
+// The rest of a project file, from `marker` on: a rewrite of one function keeps the others.
+const restOf = (file, marker) =>
+  marker + readFileSync(new URL(`../src/content/project/${file}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n').split(marker)[1]
+const discountRest = restOf('discount.js', '// Items bought')
 
 // Seed chosen so the first mission is bug-discount; a clean solve then gives
 // pr-setqty and inc-double.
@@ -37,8 +43,7 @@ function applyDiscount(cart, percent) {
   const factor = 1 - percent / 100
   return { ...cart, items: cart.items.map((item) => ({ ...item, price: round2(item.price * factor) })) }
 }
-module.exports = { applyDiscount }
-`
+${discountRest}`
 const fixedPayment = `const { withRetry } = require('./retry.js')
 async function chargeOnce(order, gateway, ledger) {
   if (ledger.has(order.id)) return { orderId: order.id, repeated: true }
@@ -123,7 +128,7 @@ function applyDiscount(cart, percent) {
     return cart
   }
 }
-module.exports = { applyDiscount }`
+${discountRest}`
 
 test('حل جزئي ينفجر ويقول ما بقي', async ({ page }) => {
   await open(page)

@@ -109,6 +109,7 @@ export function Desk({ game }) {
           onDeploy={deploy}
           onAsk={() => game.dispatch({ type: 'ASK', missionId: selectedId })}
           onRollback={() => game.dispatch({ type: 'ROLLBACK', missionId: selectedId })}
+          onRequest={(question) => game.dispatch({ type: 'REQUEST', missionId: selectedId, question })}
           onReview={(verdict) =>
             game.review(
               mission,

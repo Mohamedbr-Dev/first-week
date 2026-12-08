@@ -6,7 +6,7 @@ import { formatTime } from './day.js'
 import { Rich } from './Rich.jsx'
 
 export function Message({ message }) {
-  const { from, text, subject, body, hint, at, mood } = message
+  const { from, text, subject, body, hint, at, mood, question } = message
   if (from === 'system')
     return (
       <p className="note">
@@ -22,6 +22,7 @@ export function Message({ message }) {
         <p className="message__who">
           <b>{name}</b> <span>{role}</span> <bdi className="time">{formatTime(at)}</bdi>
         </p>
+        {question && <p className="message__question">{copy.youAsked(question)}</p>}
         <p>{text}</p>
         {subject && <p className="message__subject">{subject}</p>}
         {body && <p>{body}</p>}
