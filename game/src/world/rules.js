@@ -6,6 +6,16 @@ export const START_SATISFACTION = 70
 export const COST = { RUN: 5, ASK: 15, EXPLAIN: 5, DEPLOY: 10, REVIEW: 10, ROLLBACK: 5 }
 export const MAX_HINTS = 3
 
+/** A week is Monday to Friday. */
+export const DAYS = 5
+/** Each morning, a meter below its start value climbs back this share of the gap. */
+export const MORNING_RECOVERY = 0.5
+/** Difficulty of the bug, the PR and the incident, day by day. Monday's first mission measures the player. */
+export const DIFFICULTY = {
+  support: [[1, 1, 1], [1, 1, 2], [1, 2, 2], [1, 2, 2], [1, 2, 2]],
+  solo: [[1, 2, 2], [1, 2, 2], [2, 2, 2], [2, 2, 2], [2, 2, 2]],
+}
+
 /** Good and bad news both take this long, so silence never gives the answer away. */
 export const OUTCOME_DELAY = 60
 

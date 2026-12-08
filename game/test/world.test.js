@@ -21,7 +21,7 @@ const status = (world, id) => world.missions[id].status
 describe('البداية', () => {
   test('القيم الأولى', () => {
     const w = start()
-    expect(w).toMatchObject({ version: 1, seed: 's', minutes: 540, trust: 60, satisfaction: 70, level: null, phase: 'work', pending: [] })
+    expect(w).toMatchObject({ version: 2, seed: 's', minutes: 540, trust: 60, satisfaction: 70, level: null, phase: 'work', pending: [] })
     expect(Object.values(w.missions).map((m) => m.status)).toEqual(['open', 'locked', 'locked'])
     expect(w.missions.m1).toMatchObject({ kind: 'bug', files: { 'a.js': '1' }, hintsUsed: 0, deploys: 0, exploded: false })
     expect(types(w)).toEqual(['day-start', 'ticket-opened'])

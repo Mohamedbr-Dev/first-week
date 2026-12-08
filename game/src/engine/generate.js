@@ -1,24 +1,39 @@
+import { DIFFICULTY } from '../world/rules.js'
 import { applySite } from './mutate.js'
 import { createRng } from './rng.js'
 
 const KINDS = ['bug', 'pr', 'incident']
 
-/** Builds the day's three missions. The first is always easy: it measures the player. */
-export function generateDay({ seed, level, sites, patterns, stories, files }) {
+/** The sites closest to the wanted difficulty. */
+function nearest(list, difficulty) {
+  const gap = (site) => Math.abs(site.difficulty - difficulty)
+  const best = Math.min(...list.map(gap))
+  return list.filter((site) => gap(site) === best)
+}
+
+/**
+ * Builds one day's three missions. Monday uses the week's seed as it is, so a phase 1
+ * link still opens the same day. Sites not used earlier in the week come first.
+ */
+export function generateDay({ seed, day = 1, level, used = [], sites, patterns, stories, files }) {
+  const wanted = DIFFICULTY[level === 'solo' ? 'solo' : 'support'][day - 1]
+  const daySeed = day === 1 ? seed : `${seed}:${day}`
+
   return KINDS.map((kind, index) => {
-    const difficulty = index > 0 && level === 'solo' ? 2 : 1
-    const options = sites.filter((site) => site.kind === kind && site.difficulty === difficulty)
-    if (!options.length) throw new Error(`no ${kind} site with difficulty ${difficulty}`)
+    const ofKind = sites.filter((site) => site.kind === kind)
+    if (!ofKind.length) throw new Error(`no ${kind} site`)
+    const fresh = ofKind.filter((site) => !used.includes(site.id))
+    const options = nearest(fresh.length ? fresh : ofKind, wanted[index])
 
     // One stream per kind, so the level never changes the first mission.
-    const site = createRng(`${seed}:${kind}`).pick(options)
+    const site = createRng(`${daySeed}:${kind}`).pick(options)
     const pattern = patterns.find((p) => p.id === site.patternId)
     const broken = applySite(files, site)
     return {
       id: `m${index + 1}`,
       siteId: site.id,
       kind,
-      difficulty,
+      difficulty: site.difficulty,
       symptomCheckId: site.symptomCheckId,
       files: broken.files,
       faultyLines: broken.faultyLines,

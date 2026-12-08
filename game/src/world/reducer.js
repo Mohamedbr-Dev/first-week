@@ -29,25 +29,57 @@ function open(world, kind) {
   return log(patch(world, id, { status: 'open', openedAt: world.minutes }), 'ticket-opened', id)
 }
 
-export function newDay({ seed, missions }) {
+/** Monday morning, before anything happened. */
+export const firstWeek = () => ({
+  day: 1,
+  used: [],
+  past: [],
+  start: { trust: rules.START_TRUST, satisfaction: rules.START_SATISFACTION },
+})
+
+export function newDay({ seed, missions, level = null, week = firstWeek() }) {
   const world = {
-    version: 1,
+    version: 2,
     seed,
     minutes: rules.DAY_START,
-    trust: rules.START_TRUST,
-    satisfaction: rules.START_SATISFACTION,
-    level: null,
+    trust: week.start.trust,
+    satisfaction: week.start.satisfaction,
+    level,
     phase: 'work',
     missions: Object.fromEntries(
-      missions.map(({ id, kind, files }) => [
+      missions.map(({ id, siteId, kind, files }) => [
         id,
-        { kind, status: 'locked', files, hintsUsed: 0, deploys: 0, exploded: false, openedAt: null },
+        { siteId, kind, status: 'locked', files, hintsUsed: 0, deploys: 0, exploded: false, openedAt: null },
       ]),
     ),
     pending: [],
     events: [],
+    week,
   }
   return open(log(world, 'day-start', null), 'bug')
+}
+
+const recover = (value, start) =>
+  value >= start ? value : Math.round(value + (start - value) * rules.MORNING_RECOVERY)
+
+/** What the next morning inherits from the day that just ended. */
+export function weekAfter(world) {
+  const { week } = world
+  const siteOf = (id) => world.missions[id]?.siteId ?? null
+  const sitesOf = (ids) => ids.map(siteOf).filter(Boolean)
+  const { broken, saved, unfinished, lessonFrom } = summaryOf(world)
+  return {
+    day: week.day + 1,
+    used: [...week.used, ...sitesOf(Object.keys(world.missions))],
+    past: [
+      ...week.past,
+      { broken: sitesOf(broken), saved: sitesOf(saved), unfinished: sitesOf(unfinished), lessonSite: lessonFrom && siteOf(lessonFrom) },
+    ],
+    start: {
+      trust: recover(world.trust, rules.START_TRUST),
+      satisfaction: recover(world.satisfaction, rules.START_SATISFACTION),
+    },
+  }
 }
 
 export const levelAfterFirst = ({ healthy, hintsUsed }) => (healthy && hintsUsed === 0 ? 'solo' : 'support')

@@ -46,7 +46,8 @@ export function useGame() {
   const [dayKey, setDayKey] = useState(0)
   const busyRef = useRef(false)
 
-  const missions = useMemo(() => buildMissions(world.seed, world.level), [world.seed, world.level])
+  const { day, used } = world.week
+  const missions = useMemo(() => buildMissions(world.seed, world.level, day, used), [world.seed, world.level, day, used])
   const dispatch = useCallback((action) => setWorld((current) => reduce(current, action)), [])
 
   // The link has done its job. Left in place, a reload would restart the day.
@@ -95,7 +96,7 @@ export function useGame() {
       const healthy = result.checks.every((c) => c.status === 'pass')
       if (missionId === 'm1' && !world.level) {
         const level = levelAfterFirst({ healthy, hintsUsed })
-        dispatch({ type: 'SET_LEVEL', level, missions: buildMissions(world.seed, level) })
+        dispatch({ type: 'SET_LEVEL', level, missions: buildMissions(world.seed, level, day, used) })
       }
       const failures = result.checks.filter((c) => c.status === 'fail')
       const { symptomCheckId } = missions.find((m) => m.id === missionId)

@@ -38,7 +38,7 @@ describe('حفظ غير صالح', () => {
     'JSON تالف': '{"version":1,',
     'ليس كائنًا': '7',
     null: 'null',
-    'إصدار آخر': JSON.stringify({ ...world, version: 2 }),
+    'إصدار آخر': JSON.stringify({ ...world, version: 3 }),
     'بلا مهام': JSON.stringify(without('missions')),
     'بلا أحداث': JSON.stringify(without('events')),
     'بلا منتظر': JSON.stringify(without('pending')),

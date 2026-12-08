@@ -1,3 +1,6 @@
+import { firstWeek } from './reducer.js'
+import { DAYS } from './rules.js'
+
 export const SAVE_KEY = 'first-week/save'
 export const BACKUP_KEY = 'first-week/backup'
 
@@ -19,10 +22,27 @@ function isMission(m) {
   )
 }
 
-function isWorld(w) {
+const isStrings = (list) => Array.isArray(list) && list.every((item) => typeof item === 'string')
+
+function isWeek(week) {
+  return (
+    isObject(week) &&
+    Number.isInteger(week.day) &&
+    week.day >= 1 &&
+    week.day <= DAYS &&
+    isStrings(week.used) &&
+    Array.isArray(week.past) &&
+    week.past.every((day) => isObject(day) && ['broken', 'saved', 'unfinished'].every((key) => isStrings(day[key]))) &&
+    isObject(week.start) &&
+    Number.isFinite(week.start.trust) &&
+    Number.isFinite(week.start.satisfaction)
+  )
+}
+
+/** One day's state, whatever the save version. */
+function isDay(w) {
   return (
     isObject(w) &&
-    w.version === 1 &&
     typeof w.seed === 'string' &&
     [w.minutes, w.trust, w.satisfaction].every(Number.isFinite) &&
     [null, 'solo', 'support'].includes(w.level) &&
@@ -38,7 +58,9 @@ function isWorld(w) {
 
 function parse(text) {
   const world = JSON.parse(text)
-  if (!isWorld(world)) throw new Error('not a valid save')
+  // Phase 1 saved a single day: it becomes Monday of a new week.
+  if (isDay(world) && world.version === 1) return { ...world, version: 2, week: firstWeek() }
+  if (!isDay(world) || world.version !== 2 || !isWeek(world.week)) throw new Error('not a valid save')
   return world
 }
 
