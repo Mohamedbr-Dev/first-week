@@ -58,3 +58,12 @@ module.exports = { applyDiscount }
   const r = await runInNode({ files: { ...projectFiles, 'discount.js': guarded }, checks: [check] })
   expect(r.checks[0].status).toBe('fail')
 })
+
+test('لكل فحص عَرَض خطوة عربية لكل تحقق', async () => {
+  const { sites } = await import('../src/content/patterns.js')
+  for (const id of new Set(sites.map((s) => s.symptomCheckId).filter(Boolean))) {
+    const check = hiddenChecks.find((c) => c.id === id)
+    expect(check.steps?.length, id).toBe(check.source.match(/\bassert\.\w+\(/g).length)
+    for (const step of check.steps) expect(step, id).toMatch(/[؀-ۿ]/)
+  }
+})

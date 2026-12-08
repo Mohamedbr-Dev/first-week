@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { characters } from '../content/characters.js'
 import { copy } from '../content/copy.js'
 import { COST, MAX_HINTS } from '../world/rules.js'
+import { symptomReport } from './messages.js'
 import { Glossary, Rich } from './Rich.jsx'
 
 /** The cost is decoration for the eye; the button's accessible name stays short. */
@@ -15,6 +16,21 @@ const ignoreRepeatClick = (event) => {
 }
 const ignoreHeldKey = (event) => {
   if (event.repeat && event.key === 'Enter') event.preventDefault()
+}
+
+function ExplosionNote({ cause }) {
+  const report = cause?.type === 'symptom' ? symptomReport(cause.progress) : null
+  return (
+    <p className="problem" role="alert">
+      💥 {copy.causeNote[cause?.type ?? 'symptom'](cause?.check)}
+      {report && (
+        <>
+          {' '}
+          <Rich text={report} />
+        </>
+      )}
+    </p>
+  )
 }
 
 function Closed({ mission, state, next, onNext }) {
@@ -89,7 +105,7 @@ export function TicketPanel(props) {
         <div className="label__barcode" aria-hidden="true" />
       </div>
 
-      {open && state.exploded && <p className="problem" role="alert">💥 {copy.causeNote[state.cause?.type ?? 'symptom'](state.cause?.check)}</p>}
+      {open && state.exploded && <ExplosionNote cause={state.cause} />}
 
       {open ? (
         <div className="actions" onClickCapture={ignoreRepeatClick} onKeyDownCapture={ignoreHeldKey}>

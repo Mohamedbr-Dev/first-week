@@ -1,3 +1,4 @@
+import { explanations } from '../content/explanations.js'
 import * as rules from './rules.js'
 
 const clamp = (n) => Math.max(0, Math.min(100, n))
@@ -127,12 +128,19 @@ const handlers = {
     return advance(log(asked, 'asked', missionId, { hint: mission.hintsUsed }), rules.COST.ASK)
   },
 
-  DEPLOY(world, mission, { missionId, healthy, cause = 'symptom', check }) {
+  EXPLAIN(world, mission, { missionId, fn }) {
+    const explained = mission.explained ?? []
+    if (!Object.hasOwn(explanations, fn) || explained.includes(fn)) return world
+    const told = patch(world, missionId, { explained: [...explained, fn] })
+    return advance(log(told, 'explained', missionId, { fn }), rules.COST.EXPLAIN)
+  },
+
+  DEPLOY(world, mission, { missionId, healthy, cause = 'symptom', check, progress }) {
     if (!isCode(mission)) return world
     world = schedule(world, rules.COST.DEPLOY, {
       missionId,
       good: healthy,
-      cause: check === undefined ? { type: cause } : { type: cause, check },
+      cause: { type: cause, ...(check !== undefined && { check }), ...(progress && { progress }) },
     })
     world = patch(world, missionId, { status: 'deployed', deploys: mission.deploys + 1 })
     return open(advance(log(world, 'deployed', missionId), rules.COST.DEPLOY), 'pr')

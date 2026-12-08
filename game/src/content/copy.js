@@ -64,8 +64,12 @@ export const copy = {
     approved: () => 'الـ PR الذي وافقت عليه فيه خطأ، وعملنا له rollback. راجعه مرة أخرى.',
   },
   regressionReport: (check) => `ما توقف عن العمل: ${check}.`,
+  symptomReport: (passed, total, step) =>
+    passed ? `تقدّمت: تحقق ${passed} من ${total} مما يحتاجه الزبون. ما بقي: ${step}` : `ما زال ناقصًا: ${step}`,
   hintsTitle: 'ما قالته سلمى',
   glossaryTitle: 'مصطلحات',
+  explainTitle: 'اسأل سلمى ماذا تفعل:',
+  explainedTitle: 'ما شرحته سلمى',
 
   reviewHelp: 'انقر على السطر الذي ترى فيه مشكلة لتعليمه، ثم اتخذ قرارك. علّم المشكلة وحدها: العلامات الزائدة تربك زميلك.',
   approve: 'Approve',

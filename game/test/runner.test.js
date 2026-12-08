@@ -77,3 +77,14 @@ test('assert.deepEqual و ok', async () => {
   const r = await run({ checks: [check('assert.deepEqual([{a:1}], [{a:1}])'), check('assert.deepEqual([1],[2])'), check('assert.ok(0)')] })
   expect(r.checks.map((c) => c.status)).toEqual(['pass', 'fail', 'fail'])
 })
+
+test('الفحص يعدّ التحققات التي نجحت قبل الفشل', async () => {
+  const s = "assert.equal(1, 1); assert.ok(true); assert.equal(require('./b.js'), 3); assert.equal(1, 1)"
+  const [result] = (await run({ checks: [check(s)] })).checks
+  expect(result).toMatchObject({ status: 'fail', passed: 2 })
+})
+
+test('العدّ يبدأ من الصفر في كل فحص', async () => {
+  const s = 'assert.equal(1, 1); assert.equal(1, 1)'
+  expect((await run({ checks: [check(s), check(s)] })).checks.map((c) => c.passed)).toEqual([2, 2])
+})

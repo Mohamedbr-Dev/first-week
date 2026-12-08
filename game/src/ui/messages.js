@@ -1,13 +1,23 @@
 import { lineFor } from '../content/characters.js'
+import { hiddenChecks } from '../content/checks.js'
 import { copy } from '../content/copy.js'
+import { explanations } from '../content/explanations.js'
 import { createRng } from '../engine/rng.js'
+
+/** How far a fix that did not hold got, and the first thing the customer still lacks. */
+export function symptomReport(progress) {
+  const steps = hiddenChecks.find((c) => c.id === progress?.checkId)?.steps
+  const step = steps?.[progress.passed]
+  return step ? copy.symptomReport(progress.passed, steps.length, step) : null
+}
 
 function explosionMessage(say, cause) {
   const mood = { mood: 'bad', outcome: true }
   if (cause?.type === 'approved') return say('yassine', 'pr-explosion', mood)
   if (cause?.type === 'regression')
     return say('yassine', 'regression', { ...mood, hint: copy.regressionReport(cause.check) })
-  return say('yassine', 'explosion', mood)
+  const report = symptomReport(cause?.progress)
+  return say('yassine', 'explosion', report ? { ...mood, hint: report } : mood)
 }
 
 /** Messages are derived from events, so they never need saving. */
@@ -36,6 +46,8 @@ export function messagesOf(world, missions) {
       }
       case 'asked':
         return [say('salma', 'hint', { hint: mission.hints[event.hint] })]
+      case 'explained':
+        return [say('salma', 'explain', { subject: event.fn, hint: explanations[event.fn] })]
       case 'good':
         return [say(mission.story.from, 'good-outcome', { mood: 'good', outcome: true })]
       case 'explosion':

@@ -3,7 +3,7 @@ export const DAY_START = 9 * 60
 export const DAY_END = 17 * 60
 export const START_TRUST = 60
 export const START_SATISFACTION = 70
-export const COST = { RUN: 5, ASK: 15, DEPLOY: 10, REVIEW: 10, ROLLBACK: 5 }
+export const COST = { RUN: 5, ASK: 15, EXPLAIN: 5, DEPLOY: 10, REVIEW: 10, ROLLBACK: 5 }
 export const MAX_HINTS = 3
 
 /** Good and bad news both take this long, so silence never gives the answer away. */

@@ -13,7 +13,9 @@ function isMission(m) {
     Object.values(m.files).every((source) => typeof source === 'string') &&
     Number.isFinite(m.hintsUsed) &&
     Number.isFinite(m.deploys) &&
-    typeof m.exploded === 'boolean'
+    typeof m.exploded === 'boolean' &&
+    // Saves from before «اسأل سلمى» have no list yet.
+    (m.explained === undefined || (Array.isArray(m.explained) && m.explained.every((fn) => typeof fn === 'string')))
   )
 }
 

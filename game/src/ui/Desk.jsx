@@ -88,6 +88,8 @@ export function Desk({ game }) {
             closed={state.status !== 'open'}
             busy={busy}
             result={results[selectedId]}
+            explained={state.explained ?? []}
+            onExplain={(fn) => game.dispatch({ type: 'EXPLAIN', missionId: selectedId, fn })}
           />
         )}
       </section>

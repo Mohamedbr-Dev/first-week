@@ -117,16 +117,35 @@
     },
   }
 
+  /** The same assert, counting each assertion that holds: how far a check got before failing. */
+  function countingAssert(counter) {
+    const counted = {}
+    for (const [key, method] of Object.entries(assert)) {
+      counted[key] = (...args) => {
+        const result = method(...args)
+        if (result instanceof Promise) return result.then(() => void counter.passed++)
+        counter.passed++
+        return result
+      }
+    }
+    return counted
+  }
+
   async function executeChecks(files, checks, onLog) {
     const results = []
     for (const { id, name, source } of checks) {
+      const counter = { passed: 0 }
       try {
         // A fresh registry per check, so no state leaks between checks.
         const console = makeConsole(onLog)
-        await new AsyncFunction('require', 'assert', 'console', source)(makeRequire(files, console), assert, console)
-        results.push({ id, name, status: 'pass' })
+        await new AsyncFunction('require', 'assert', 'console', source)(
+          makeRequire(files, console),
+          countingAssert(counter),
+          console,
+        )
+        results.push({ id, name, status: 'pass', passed: counter.passed })
       } catch (error) {
-        results.push({ id, name, status: 'fail', message: show(error) })
+        results.push({ id, name, status: 'fail', message: show(error), passed: counter.passed })
       }
     }
     return results

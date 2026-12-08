@@ -99,12 +99,14 @@ export function useGame() {
       }
       const failures = result.checks.filter((c) => c.status === 'fail')
       const { symptomCheckId } = missions.find((m) => m.id === missionId)
-      const regression = !healthy && !failures.some((c) => c.id === symptomCheckId)
+      const symptom = failures.find((c) => c.id === symptomCheckId)
+      const regression = !healthy && !symptom
       dispatch({
         type: 'DEPLOY',
         missionId,
         healthy,
         ...(regression && { cause: 'regression', check: failures[0].name }),
+        ...(symptom && { progress: { checkId: symptom.id, passed: symptom.passed } }),
       })
       return null
     })

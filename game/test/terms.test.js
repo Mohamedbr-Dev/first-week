@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { lines } from '../src/content/characters.js'
 import { copy } from '../src/content/copy.js'
 import { glossary } from '../src/content/glossary.js'
+import { explanations } from '../src/content/explanations.js'
 import { patterns } from '../src/content/patterns.js'
 import { stories } from '../src/content/stories.js'
 import { splitTerms, termsIn } from '../src/ui/terms.js'
@@ -19,6 +20,7 @@ const gameText = [
   ...patterns.flatMap((p) => [...p.hints, p.lesson]),
   ...Object.values(stories).flatMap((s) => [s.subject, s.body]),
   ...strings(lines),
+  ...Object.values(explanations),
 ]
 
 describe('splitTerms', () => {

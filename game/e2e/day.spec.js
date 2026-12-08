@@ -108,6 +108,43 @@ test('النشر بلا إصلاح صامت ثم ينفجر', async ({ page }) =
   expect(problems).toEqual([])
 })
 
+// A playtester's real attempt: it stops the second discount but still changes the cart.
+const guardedDiscount = `const { round2 } = require('./money.js')
+cart2={}
+function applyDiscount(cart, percent) {
+  if (cart2!=cart){
+    const factor = 1 - percent / 100
+    for (const item of cart.items) {
+      item.price = round2(item.price * factor)
+      cart2=cart
+    }
+    return cart
+  }else{
+    return cart
+  }
+}
+module.exports = { applyDiscount }`
+
+test('حل جزئي ينفجر ويقول ما بقي', async ({ page }) => {
+  await open(page)
+  await openFile(page, 'discount.js')
+  await setCode(page, guardedDiscount)
+  await button(page, copy.deploy).click()
+  await expect(page.getByText(copy.deployedTitle)).toBeVisible()
+
+  await ticket(page, 'm2').click()
+  for (let i = 0; i < 3; i++) await button(page, copy.ask).click()
+  await button(page, copy.approve).click()
+  await ticket(page, 'm3').click()
+  await button(page, copy.run).click()
+  await expect(ticket(page, 'm1')).toContainText(copy.status.open)
+  await ticket(page, 'm1').click()
+  const note = page.getByRole('alert').filter({ hasText: copy.causeNote.symptom() })
+  await expect(note).toContainText('2 من 4')
+  await expect(note).toContainText('السلة الأصلية تبقى بسعر 20 بعد الخصم.')
+  expect(problems).toEqual([])
+})
+
 test('نقر مزدوج: فعل واحد وكلفة واحدة', async ({ page }) => {
   await open(page)
   await button(page, copy.run).dblclick()
@@ -298,3 +335,16 @@ for (const width of [375, 768, 1280]) {
       }
   })
 }
+
+test('اسأل سلمى عن function: خمس دقائق وشرح يبقى', async ({ page }) => {
+  await open(page)
+  await openFile(page, 'discount.js')
+  const ask = page.locator('.explain__ask').getByRole('button', { name: /applyDiscount/ })
+  await ask.click()
+  await expect.poll(() => clock(page)).toBe('09:05')
+  const answers = page.getByRole('definition')
+  await expect(answers).toContainText('صفحة السلة تستدعيها')
+  await expect(ask).toHaveCount(0)
+  await expect(page.locator('.message').last()).toContainText('applyDiscount')
+  expect(problems).toEqual([])
+})

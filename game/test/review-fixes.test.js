@@ -8,7 +8,7 @@ import { projectFiles } from '../src/content/project/index.js'
 import { applySite } from '../src/engine/mutate.js'
 import { createRng } from '../src/engine/rng.js'
 import { runInNode } from '../src/runner/nodeRun.js'
-import { messagesOf } from '../src/ui/messages.js'
+import { messagesOf, symptomReport } from '../src/ui/messages.js'
 import { newDay, reduce, summaryOf } from '../src/world/reducer.js'
 
 const brokenBy = (id) => applySite(projectFiles, sites.find((s) => s.id === id)).files
@@ -106,6 +106,23 @@ describe('سبب الانفجار', () => {
     expect(w.missions.m1.cause).toEqual({ type: 'symptom' })
     expect(pool('yassine', 'explosion')).toContain(boom(w).text)
   })
+
+  test('حل جزئي: يقول ما بقي', () => {
+    const progress = { checkId: 'discount-original-untouched', passed: 2 }
+    const w = play(deploy('m1', false, { cause: 'symptom', progress }), END)
+    expect(w.missions.m1.cause).toEqual({ type: 'symptom', progress })
+    expect(pool('yassine', 'explosion')).toContain(boom(w).text)
+    expect(boom(w).hint).toContain('2 من 4')
+    expect(boom(w).hint).toContain('السلة الأصلية تبقى بسعر 20')
+  })
+
+  test('دون تقدم: يقول أول ما بقي، بلا عدّ', () => {
+    const report = symptomReport({ checkId: 'declined-not-paid', passed: 0 })
+    expect(report).toContain('بطاقة مرفوضة')
+    expect(report).not.toContain('من 1')
+  })
+
+  test('سبب قديم بلا تقدم لا يكسر شيئًا', () => expect(symptomReport(undefined)).toBe(null))
 
   test('كسر شيئًا آخر: يقول ما هو', () => {
     const w = play(deploy('m1', false, { cause: 'regression', check: 'إضافة الصنف نفسه' }), END)

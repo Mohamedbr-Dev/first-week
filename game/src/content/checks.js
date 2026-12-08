@@ -76,6 +76,13 @@ assert.equal(applyDiscount(cart, 10).items[0].price, 18)
 assert.equal(applyDiscount(cart, 10).items[0].price, 18)
 assert.equal(cart.items[0].price, 20)
 assert.equal(applyDiscount(cart, 50).items[0].price, 10)`,
+    // What the customer needs, one line per assertion above, in order.
+    steps: [
+      'خصم 10% على سعر 20 يعطي 18.',
+      'الخصم نفسه مرة ثانية يعطي 18 أيضًا، لا 16.2.',
+      'السلة الأصلية تبقى بسعر 20 بعد الخصم.',
+      'خصم 50% على السلة نفسها يعطي 10: كل استدعاء يحسب من جديد.',
+    ],
   },
   {
     id: 'add-original-untouched',
@@ -87,6 +94,12 @@ const second = addItem(empty, { id: 'bread', price: 1, qty: 1 })
 assert.equal(empty.items.length, 0)
 assert.deepEqual(first.items.map((i) => i.id), ['tea'])
 assert.deepEqual(second.items.map((i) => i.id), ['bread'])`,
+    // What the customer needs, one line per assertion above, in order.
+    steps: [
+      'السلة الفارغة تبقى فارغة بعد الإضافة إليها.',
+      'السلة الأولى فيها الشاي وحده.',
+      'السلة الثانية فيها الخبز وحده، لا الشاي معه.',
+    ],
   },
   {
     id: 'add-same-item',
@@ -101,6 +114,11 @@ assert.deepEqual(cart.items.map((i) => i.qty), [3])`,
     source: `const { shippingFee } = require('./shipping.js')
 assert.equal(shippingFee(5, { freeFrom: 0 }), 0)
 assert.equal(shippingFee(5), 7)`,
+    // What the customer needs, one line per assertion above, in order.
+    steps: [
+      'حد توصيل مجاني قيمته 0 يعني أن كل طلب توصيله مجاني.',
+      'دون أي حد، توصيل طلب بـ 5 يكلّف 7.',
+    ],
   },
   {
     id: 'qty-zero-removes',
@@ -109,6 +127,11 @@ assert.equal(shippingFee(5), 7)`,
 const cart = { items: [{ id: 'tea', price: 4, qty: 2 }] }
 assert.equal(setQty(cart, 'tea', 0).items.length, 0)
 assert.equal(setQty(cart, 'tea', undefined).items[0].qty, 1)`,
+    // What the customer needs, one line per assertion above, in order.
+    steps: [
+      'الكمية 0 تحذف الصنف من السلة.',
+      'كمية لم تصل تعني كمية 1، لا حذفًا.',
+    ],
   },
   {
     id: 'declined-not-paid',
@@ -118,6 +141,10 @@ const gateway = { charge: async () => { throw new Error('card declined') } }
 let order
 try { order = await placeOrder({ id: 'o1', total: 12 }, { gateway, ledger: new Set() }) } catch { order = null }
 assert.ok(order?.status !== 'paid')`,
+    // What the customer needs, one line per assertion above, in order.
+    steps: [
+      'بطاقة مرفوضة لا تجعل الطلب مدفوعًا.',
+    ],
   },
   {
     id: 'no-double-charge',
@@ -130,6 +157,11 @@ try { await placeOrder({ id: 'o1', total: 12 }, deps) } catch { /* refusing the 
 assert.equal(charges, 1)
 await placeOrder({ id: 'o2', total: 5 }, deps)
 assert.equal(charges, 2)`,
+    // What the customer needs, one line per assertion above, in order.
+    steps: [
+      'الطلب نفسه، بالـ id نفسه، يُحصّل مرة واحدة فقط.',
+      'طلب جديد بـ id مختلف يُحصّل كالعادة.',
+    ],
   },
   {
     id: 'out-of-stock',
