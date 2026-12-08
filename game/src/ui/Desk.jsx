@@ -34,6 +34,7 @@ export function Desk({ game }) {
     setResults((all) => ({ ...all, [selectedId]: { source, run } }))
     setPane('code') // on a narrow screen the results live in another pane
   }
+  const explain = (fn) => game.dispatch({ type: 'EXPLAIN', missionId: selectedId, fn })
   const run = async () => {
     if (state.status !== 'open') return // Ctrl+Enter in a closed mission
     const source = tab === SNIPPET ? 'snippet' : 'checks'
@@ -71,6 +72,9 @@ export function Desk({ game }) {
             marks={selectedMarks}
             onToggle={toggleMark}
             disabled={state.status !== 'open'}
+            busy={busy}
+            explained={state.explained ?? []}
+            onExplain={explain}
           />
         ) : (
           <CodePanel
@@ -89,7 +93,7 @@ export function Desk({ game }) {
             busy={busy}
             result={results[selectedId]}
             explained={state.explained ?? []}
-            onExplain={(fn) => game.dispatch({ type: 'EXPLAIN', missionId: selectedId, fn })}
+            onExplain={explain}
           />
         )}
       </section>

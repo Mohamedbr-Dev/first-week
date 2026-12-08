@@ -1,6 +1,7 @@
 import { diffLines } from 'diff'
 import { useMemo } from 'react'
 import { copy } from '../content/copy.js'
+import { Explain } from './Explain.jsx'
 
 /** Rows of a unified diff. Removed rows have no line number: they cannot be marked. */
 function rowsOf(before, after) {
@@ -15,13 +16,14 @@ function rowsOf(before, after) {
 
 const SIGN = { added: '+', removed: '−', same: ' ' }
 
-export function ReviewPanel({ mission, source, marks, onToggle, disabled }) {
+export function ReviewPanel({ mission, source, marks, onToggle, disabled, busy, explained, onExplain }) {
   const rows = useMemo(() => rowsOf(mission.prBefore, source), [mission.prBefore, source])
 
   return (
     <>
       <p className="review__help">{copy.reviewHelp}</p>
       <p className="review__file" dir="ltr">{mission.prFile}</p>
+      <Explain source={source} explained={explained} disabled={disabled || busy} onExplain={onExplain} />
       <div className="review" dir="ltr">
         {rows.map((row, index) => {
           const content = (

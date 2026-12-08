@@ -348,3 +348,17 @@ test('اسأل سلمى عن function: خمس دقائق وشرح يبقى', asy
   await expect(page.locator('.message').last()).toContainText('applyDiscount')
   expect(problems).toEqual([])
 })
+
+test('في مراجعة الـ PR أيضًا: اسأل سلمى عن function', async ({ page }) => {
+  await open(page)
+  // An unfixed deploy gives the shipping PR.
+  await button(page, copy.deploy).click()
+  await ticket(page, 'm2').click()
+  const before = await clock(page)
+  const ask = page.locator('.explain__ask').getByRole('button', { name: /shippingFee/ })
+  await ask.click()
+  await expect.poll(() => clock(page)).not.toBe(before)
+  await expect(page.getByRole('definition')).toContainText('بعضها يضع 0')
+  await expect(ask).toHaveCount(0)
+  expect(problems).toEqual([])
+})
