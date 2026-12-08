@@ -358,7 +358,7 @@ test('في مراجعة الـ PR أيضًا: اسأل سلمى عن function', 
   const ask = page.locator('.explain__ask').getByRole('button', { name: /shippingFee/ })
   await ask.click()
   await expect.poll(() => clock(page)).not.toBe(before)
-  await expect(page.getByRole('definition')).toContainText('بعضها يضع 0')
+  await expect(page.getByRole('definition')).toContainText('كل متجر يستطيع اختيار حده')
   await expect(ask).toHaveCount(0)
   expect(problems).toEqual([])
 })
