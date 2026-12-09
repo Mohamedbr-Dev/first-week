@@ -1,5 +1,6 @@
 import os
 from contextlib import asynccontextmanager
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,8 +12,22 @@ from app.saves import router as saves_router
 from app.db import Base, make_engine, make_sessions
 
 
+def async_url(url: str) -> str:
+    """Hosted Postgres gives a plain postgres:// URL; asyncpg needs its own scheme and ssl option."""
+    parts = urlsplit(url)
+    if parts.scheme not in ("postgres", "postgresql"):
+        return url
+    query = []
+    for key, value in parse_qsl(parts.query):
+        if key == "sslmode":
+            query.append(("ssl", value))
+        elif key != "channel_binding":  # not an asyncpg option
+            query.append((key, value))
+    return urlunsplit(parts._replace(scheme="postgresql+asyncpg", query=urlencode(query)))
+
+
 def create_app(database_url: str, jwt_secret: str, allowed_origins: list[str]) -> FastAPI:
-    engine = make_engine(database_url)
+    engine = make_engine(async_url(database_url))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):

@@ -99,3 +99,15 @@ def test_cors_allows_listed_origin_only(client):
     )
     assert ok.headers.get("access-control-allow-origin") == ORIGIN
     assert "access-control-allow-origin" not in bad.headers
+
+
+def test_database_url_normalised():
+    from app.main import async_url
+
+    assert async_url("postgres://u:p@h/db") == "postgresql+asyncpg://u:p@h/db"
+    assert async_url("postgresql://u:p@h/db?sslmode=require") == "postgresql+asyncpg://u:p@h/db?ssl=require"
+    assert (
+        async_url("postgresql://u:p@h/db?sslmode=require&channel_binding=require")
+        == "postgresql+asyncpg://u:p@h/db?ssl=require"
+    )
+    assert async_url("sqlite+aiosqlite:///./x.db") == "sqlite+aiosqlite:///./x.db"

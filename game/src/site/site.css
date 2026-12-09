@@ -85,7 +85,7 @@
 .band--last { text-align: center; }
 .band--last p { max-inline-size: 640px; margin: 0 auto 24px; color: var(--soft); }
 
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .cards--three { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .card-item {
   padding: 16px;

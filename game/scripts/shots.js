@@ -1,7 +1,9 @@
 // Screenshots for the landing page and the link preview: node scripts/shots.js
+import { copyFileSync, mkdirSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 import { createServer } from 'vite'
 
+mkdirSync('../docs/screenshots', { recursive: true })
 const server = await createServer({ server: { port: 4299, strictPort: true }, logLevel: 'error' })
 await server.listen()
 const base = 'http://localhost:4299'
@@ -35,6 +37,17 @@ try {
   await landing.locator('.hero').waitFor()
   await landing.waitForTimeout(300)
   await landing.screenshot({ path: 'public/og.png' })
+
+  // For the README.
+  for (const lang of ['ar', 'en']) {
+    const readme = await page(1280, 800)
+    await readme.addInitScript((l) => localStorage.setItem('first-week/lang', l), lang)
+    await readme.goto(base)
+    await readme.locator('.hero').waitFor()
+    await readme.waitForTimeout(300)
+    await readme.screenshot({ path: `../docs/screenshots/landing-${lang}.png` })
+  }
+  for (const name of ['desk', 'review', 'summary']) copyFileSync(`public/shots/${name}.png`, `../docs/screenshots/${name}.png`)
 } finally {
   await browser.close()
   await server.close()
