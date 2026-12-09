@@ -1,0 +1,8 @@
+node_modules
+dist
+src/content/generated
+test-results
+playwright-report
+playtest.zip
+.env.production
+.env.*.local
