@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import models  # noqa: F401  registers the tables
 from app.auth import LOGIN_LIMIT, LOGIN_WINDOW, RateLimiter
 from app.auth import router as auth_router
+from app.saves import router as saves_router
 from app.db import Base, make_engine, make_sessions
 
 
@@ -31,6 +32,7 @@ def create_app(database_url: str, jwt_secret: str, allowed_origins: list[str]) -
         allow_headers=["Authorization", "Content-Type"],
     )
     app.include_router(auth_router, prefix="/api/auth")
+    app.include_router(saves_router, prefix="/api")
 
     @app.get("/api/health")
     async def health():
