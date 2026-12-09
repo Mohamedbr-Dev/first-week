@@ -111,3 +111,58 @@ def test_database_url_normalised():
         == "postgresql+asyncpg://u:p@h/db?ssl=require"
     )
     assert async_url("sqlite+aiosqlite:///./x.db") == "sqlite+aiosqlite:///./x.db"
+
+
+def test_login_with_very_long_password_is_401_not_500(client):
+    signup(client)
+    res = client.post("/api/auth/login", json={"email": "sara@example.com", "password": "x" * 100})
+    assert res.status_code == 401
+    assert res.json() == {"detail": "bad_credentials"}
+
+
+def test_forged_forwarded_for_does_not_escape_the_limit(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    app = create_app(f"sqlite+aiosqlite:///{tmp_path.as_posix()}/p.db", SECRET, [ORIGIN], trust_proxy=True)
+    with TestClient(app) as c:
+        signup(c)
+        for i in range(10):
+            # The client controls the left part; the proxy appends the address it saw.
+            c.post(
+                "/api/auth/login",
+                json={"email": "sara@example.com", "password": "nope-nope"},
+                headers={"X-Forwarded-For": f"10.0.0.{i}, 203.0.113.7"},
+            )
+        res = c.post(
+            "/api/auth/login",
+            json={"email": "sara@example.com", "password": "long-enough"},
+            headers={"X-Forwarded-For": "10.9.9.9, 203.0.113.7"},
+        )
+        assert res.status_code == 429
+
+
+def test_forwarded_for_is_ignored_without_a_proxy(client):
+    signup(client)
+    for i in range(10):
+        client.post(
+            "/api/auth/login",
+            json={"email": "sara@example.com", "password": "nope-nope"},
+            headers={"X-Forwarded-For": f"10.0.0.{i}"},
+        )
+    res = client.post(
+        "/api/auth/login",
+        json={"email": "sara@example.com", "password": "long-enough"},
+        headers={"X-Forwarded-For": "10.9.9.9"},
+    )
+    assert res.status_code == 429
+
+
+def test_rate_limiter_forgets_quiet_keys():
+    from app.auth import RateLimiter
+
+    limiter = RateLimiter(10, 0.0)
+    for i in range(5000):
+        limiter.allow(f"ip{i}")
+    assert len(limiter.calls) < 5000

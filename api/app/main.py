@@ -26,7 +26,7 @@ def async_url(url: str) -> str:
     return urlunsplit(parts._replace(scheme="postgresql+asyncpg", query=urlencode(query)))
 
 
-def create_app(database_url: str, jwt_secret: str, allowed_origins: list[str]) -> FastAPI:
+def create_app(database_url: str, jwt_secret: str, allowed_origins: list[str], trust_proxy: bool = False) -> FastAPI:
     engine = make_engine(async_url(database_url))
 
     @asynccontextmanager
@@ -39,12 +39,13 @@ def create_app(database_url: str, jwt_secret: str, allowed_origins: list[str]) -
     app = FastAPI(title="First Week API", lifespan=lifespan)
     app.state.sessions = make_sessions(engine)
     app.state.jwt_secret = jwt_secret
+    app.state.trust_proxy = trust_proxy
     app.state.login_limiter = RateLimiter(LOGIN_LIMIT, LOGIN_WINDOW)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins,
         allow_methods=["GET", "POST", "PUT"],
-        allow_headers=["Authorization", "Content-Type"],
+        allow_headers=["Authorization", "Content-Type", "X-Save-Base"],
     )
     app.include_router(auth_router, prefix="/api/auth")
     app.include_router(saves_router, prefix="/api")
@@ -61,7 +62,8 @@ def _from_env() -> FastAPI:
     if not secret or len(secret) < 32:
         raise RuntimeError("JWT_SECRET must be set, 32 characters or more")
     origins = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()]
-    return create_app(os.environ["DATABASE_URL"], secret, origins)
+    trust_proxy = os.environ.get("TRUST_PROXY") == "1"
+    return create_app(os.environ["DATABASE_URL"], secret, origins, trust_proxy)
 
 
 app = _from_env() if os.environ.get("DATABASE_URL") else None

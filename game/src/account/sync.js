@@ -1,6 +1,6 @@
 import { buildMissions } from '../ui/day.js'
 import { newDay } from '../world/reducer.js'
-import { importSave } from '../world/save.js'
+import { BACKUP_KEY, SAVE_KEY, importSave } from '../world/save.js'
 
 function valid(text) {
   if (typeof text !== 'string') return null
@@ -25,7 +25,7 @@ function stable(value) {
 export const sameSave = (a, b) => stable(a) === stable(b)
 
 /** A Monday morning nobody has touched: what /play saves on a new device before any sign-in. */
-const untouched = (world) => sameSave(world, newDay({ seed: world.seed, missions: buildMissions(world.seed) }))
+export const untouched = (world) => sameSave(world, newDay({ seed: world.seed, missions: buildMissions(world.seed) }))
 
 /**
  * What to do when a signed-in player meets this device's save.
@@ -45,6 +45,20 @@ export function decideOnSignIn(localText, remoteSave) {
     : untouched(local) ? 'load-remote'
     : 'ask'
   return { action, local, remote }
+}
+
+/**
+ * Puts the account's save on this device. The device's own week becomes the backup,
+ * unless it holds no progress: then an older backup (perhaps a broken save) is kept.
+ */
+export function keepRemote(storage, remote, local) {
+  if (!storage) return
+  try {
+    if (local && !untouched(local)) storage.setItem(BACKUP_KEY, JSON.stringify(local))
+    storage.setItem(SAVE_KEY, JSON.stringify(remote))
+  } catch {
+    // No room: the game keeps this device's save.
+  }
 }
 
 /**

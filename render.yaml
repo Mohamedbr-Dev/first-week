@@ -6,8 +6,7 @@ services:
     plan: free
     rootDir: api
     buildCommand: pip install -r requirements.txt
-    # Behind Render's proxy: trust its forwarded headers so the login limit counts real visitors.
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*'
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
       - key: PYTHON_VERSION
@@ -16,5 +15,8 @@ services:
         sync: false # the Neon connection string, pasted in Render
       - key: JWT_SECRET
         generateValue: true
+      # Behind Render's proxy: the login limit reads the address Render saw, the last X-Forwarded-For entry.
+      - key: TRUST_PROXY
+        value: "1"
       - key: ALLOWED_ORIGINS
         sync: false # the Netlify site address, e.g. https://your-site.netlify.app

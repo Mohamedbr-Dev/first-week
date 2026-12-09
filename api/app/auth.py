@@ -27,6 +27,8 @@ class RateLimiter:
 
     def allow(self, key: str) -> bool:
         now = time.monotonic()
+        if len(self.calls) > 1000:
+            self._forget_quiet(now)
         calls = self.calls[key]
         while calls and now - calls[0] > self.window:
             calls.popleft()
@@ -34,6 +36,19 @@ class RateLimiter:
             return False
         calls.append(now)
         return True
+
+    def _forget_quiet(self, now: float) -> None:
+        for key in [k for k, calls in self.calls.items() if not calls or now - calls[-1] > self.window]:
+            del self.calls[key]
+
+
+def client_ip(request: Request) -> str:
+    """Behind a trusted proxy, the address the proxy saw: the last X-Forwarded-For entry.
+    The entries before it come from the client and can be anything."""
+    forwarded = request.headers.get("x-forwarded-for") if request.app.state.trust_proxy else None
+    if forwarded:
+        return forwarded.split(",")[-1].strip()
+    return request.client.host if request.client else "unknown"
 
 
 def _email(value: object) -> object:
@@ -119,8 +134,7 @@ async def signup(body: SignupIn, request: Request, db: AsyncSession = Depends(ge
 
 @router.post("/login", response_model=TokenOut)
 async def login(body: LoginIn, request: Request, db: AsyncSession = Depends(get_db)):
-    ip = request.client.host if request.client else "unknown"
-    if not request.app.state.login_limiter.allow(ip):
+    if not request.app.state.login_limiter.allow(client_ip(request)):
         raise HTTPException(429, "too_many_attempts")
     user = await db.scalar(select(User).where(User.email == body.email))
     if not check_password(body.password, user.password_hash if user else None):

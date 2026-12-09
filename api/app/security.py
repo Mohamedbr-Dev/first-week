@@ -14,9 +14,15 @@ def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
+MAX_PASSWORD_BYTES = 72  # bcrypt's limit
+
+
 def check_password(password: str, hashed: str | None) -> bool:
-    ok = bcrypt.checkpw(password.encode(), (hashed or _DUMMY_HASH).encode())
-    return ok and hashed is not None
+    raw = password.encode()
+    too_long = len(raw) > MAX_PASSWORD_BYTES
+    # Still hash something, so a refusal takes as long as a real check.
+    ok = bcrypt.checkpw(raw[:MAX_PASSWORD_BYTES], (hashed or _DUMMY_HASH).encode())
+    return ok and hashed is not None and not too_long
 
 
 def create_token(user_id: str, secret: str) -> str:

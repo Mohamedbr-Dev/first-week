@@ -133,3 +133,36 @@ describe('createSession', async () => {
     expect(session.get()).toEqual({ token: null, user: null })
   })
 })
+
+describe('saves and the account version', () => {
+  test('putSave sends the version it is based on, and keeps the request alive past page close', async () => {
+    const { impl, calls } = fakeFetch(200, { updated_at: 'v2' })
+    await createApi('http://api.test', impl).putSave('abc', { seed: 'demo' }, 'v1')
+    expect(calls[0].headers['X-Save-Base']).toBe('v1')
+    expect(calls[0].keepalive).toBe(true)
+  })
+
+  test('a first save sends no version', async () => {
+    const { impl, calls } = fakeFetch(200, { updated_at: 'v1' })
+    await createApi('http://api.test', impl).putSave('abc', { seed: 'demo' }, null)
+    expect(calls[0].headers['X-Save-Base']).toBeUndefined()
+  })
+
+  test('a save too big for keepalive is sent without it', async () => {
+    const { impl, calls } = fakeFetch(200, { updated_at: 'v1' })
+    await createApi('http://api.test', impl).putSave('abc', { pad: 'x'.repeat(70_000) }, null)
+    expect(calls[0].keepalive).toBe(false)
+  })
+
+  test('an out-of-date save is a conflict', async () => {
+    const { impl } = fakeFetch(409, { detail: 'conflict' })
+    expect(await createApi('http://api.test', impl).putSave('abc', {}, 'v0')).toEqual({ ok: false, error: 'conflict' })
+  })
+
+  test('a request that never answers ends as offline', async () => {
+    const hang = (url, init) =>
+      new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(new DOMException('', 'AbortError'))))
+    const api = createApi('http://api.test', hang, { timeoutMs: 20 })
+    expect(await api.login({ email: 'a', password: 'b' })).toEqual({ ok: false, error: 'offline' })
+  })
+})

@@ -40,7 +40,10 @@ async def put_save(request: Request, user: User = Depends(get_current_user), db:
     if not isinstance(data, dict):
         raise HTTPException(422, "invalid")
 
+    # Each device says which version it last saw, so an old tab cannot overwrite newer progress.
     save = await db.get(Save, user.id)
+    if save and request.headers.get("x-save-base") != iso(save.updated_at):
+        raise HTTPException(409, "conflict")
     if save:
         save.data, save.updated_at = data, now()
     else:

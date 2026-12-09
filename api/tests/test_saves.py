@@ -27,8 +27,8 @@ def test_put_then_get_round_trip(client):
 
 def test_put_replaces(client):
     t = token(client)
-    client.put("/api/save", headers=auth(t), json=WORLD)
-    client.put("/api/save", headers=auth(t), json={**WORLD, "clock": 600})
+    first = client.put("/api/save", headers=auth(t), json=WORLD).json()["updated_at"]
+    client.put("/api/save", headers={**auth(t), "X-Save-Base": first}, json={**WORLD, "clock": 600})
     assert client.get("/api/save", headers=auth(t)).json()["save"]["clock"] == 600
 
 
@@ -67,3 +67,38 @@ def test_users_do_not_see_each_others_save(client):
     omar = token(client, email="omar@example.com")
     client.put("/api/save", headers=auth(sara), json=WORLD)
     assert client.get("/api/save", headers=auth(omar)).status_code == 404
+
+
+def put(client, t, world, base=None):
+    headers = auth(t)
+    if base is not None:
+        headers["X-Save-Base"] = base
+    return client.put("/api/save", headers=headers, json=world)
+
+
+def test_first_save_needs_no_base(client):
+    assert put(client, token(client), WORLD).status_code == 200
+
+
+def test_save_based_on_the_latest_is_accepted(client):
+    t = token(client)
+    first = put(client, t, WORLD).json()["updated_at"]
+    second = put(client, t, {**WORLD, "clock": 600}, base=first)
+    assert second.status_code == 200
+    assert put(client, t, {**WORLD, "clock": 700}, base=second.json()["updated_at"]).status_code == 200
+
+
+def test_save_based_on_an_old_version_is_409(client):
+    t = token(client)
+    first = put(client, t, WORLD).json()["updated_at"]
+    put(client, t, {**WORLD, "clock": 600}, base=first)  # another device moves on
+    stale = put(client, t, {**WORLD, "clock": 555}, base=first)
+    assert stale.status_code == 409
+    assert stale.json() == {"detail": "conflict"}
+    assert client.get("/api/save", headers=auth(t)).json()["save"]["clock"] == 600
+
+
+def test_overwriting_without_a_base_is_409(client):
+    t = token(client)
+    put(client, t, WORLD)
+    assert put(client, t, {**WORLD, "clock": 1}).status_code == 409

@@ -126,3 +126,25 @@ test('السيرفر لا يرد بعد الدخول: تنبيه صغير وال
   await button(page, copy.run).click()
   await expect(clock(page)).toHaveText('09:20')
 })
+
+test('تبويب قديم لا يمحو تقدّمًا أحدث من جهاز آخر', async ({ page, browser }) => {
+  const email = freshEmail()
+  await signUp(page, email)
+  await button(page, copy.ask).click()
+  await expect(clock(page)).toHaveText('09:15')
+  await page.getByText(copy.account.home).click() // this tab stays open on the landing page
+
+  const other = await (await browser.newContext({ locale: 'ar' })).newPage()
+  await logIn(other, email)
+  await expect(clock(other)).toHaveText('09:15')
+  await button(other, copy.run).click()
+  await expect(clock(other)).toHaveText('09:20')
+  await other.getByText(copy.account.home).click()
+  await expect(other.getByRole('heading', { level: 1 })).toBeVisible()
+
+  // Back in the old tab: its 09:15 must not replace 09:20 without asking.
+  await page.getByRole('link', { name: t.tryNow }).first().click()
+  await expect(page.getByRole('heading', { name: t.chooseTitle })).toBeVisible({ timeout: 10_000 })
+  await button(page, t.fromAccount(t.dayNames[0])).click()
+  await expect(clock(page)).toHaveText('09:20')
+})

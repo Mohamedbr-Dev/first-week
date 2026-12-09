@@ -136,3 +136,28 @@ describe('createPusher', () => {
     expect(pushed).toEqual([])
   })
 })
+
+describe('keepRemote', async () => {
+  const { keepRemote } = await import('../src/account/sync.js')
+  const { BACKUP_KEY, SAVE_KEY } = await import('../src/world/save.js')
+  const store = (entries = {}) => {
+    const map = new Map(Object.entries(entries))
+    return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v), map }
+  }
+
+  test('a week with progress here is kept as the backup', () => {
+    const s = store({ [SAVE_KEY]: text(asked) })
+    keepRemote(s, later, asked)
+    expect(JSON.parse(s.map.get(SAVE_KEY))).toEqual(later)
+    expect(JSON.parse(s.map.get(BACKUP_KEY))).toEqual(asked)
+  })
+
+  test('an untouched day or a broken save does not replace the backup', () => {
+    const fresh = newDay({ seed: 'other', missions: buildMissions('other') })
+    const s = store({ [SAVE_KEY]: text(fresh), [BACKUP_KEY]: '{broken original' })
+    keepRemote(s, later, fresh)
+    keepRemote(s, later, null)
+    expect(s.map.get(BACKUP_KEY)).toBe('{broken original')
+    expect(JSON.parse(s.map.get(SAVE_KEY))).toEqual(later)
+  })
+})
