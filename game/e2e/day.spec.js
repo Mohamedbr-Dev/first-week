@@ -22,7 +22,7 @@ test.beforeEach(async ({ page, baseURL }) => {
   })
 })
 
-const open = (page, seed = SEED) => page.goto(`/?seed=${seed}`)
+const open = (page, seed = SEED) => page.goto(`/play?seed=${seed}`)
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 const clock = (page) => page.getByTestId('clock').innerText()
 const meter = async (page, name) => Number(await page.getByRole('meter', { name }).getAttribute('aria-valuenow'))

@@ -12,7 +12,7 @@ async function endDay(page, day) {
 }
 
 test('من الإثنين إلى الثلاثاء: الثقة تتعافى جزئيًا', async ({ page }) => {
-  await page.goto('/?seed=demo')
+  await page.goto('/play?seed=demo')
   await expect(page.getByTestId('day')).toHaveText(copy.dayNames[0])
   await endDay(page, 1)
   await button(page, copy.nextDayOf(copy.dayNames[1])).click()
@@ -25,7 +25,7 @@ test('من الإثنين إلى الثلاثاء: الثقة تتعافى جز�
 })
 
 test('إعادة يوم الثلاثاء تبدأ من صباح الثلاثاء', async ({ page }) => {
-  await page.goto('/?seed=demo')
+  await page.goto('/play?seed=demo')
   await endDay(page, 1)
   await button(page, copy.nextDayOf(copy.dayNames[1])).click()
   await endDay(page, 2)
@@ -35,7 +35,7 @@ test('إعادة يوم الثلاثاء تبدأ من صباح الثلاثاء
 })
 
 test('بعد الجمعة: ملخص الأسبوع ثم أسبوع جديد', async ({ page }) => {
-  await page.goto('/?seed=demo')
+  await page.goto('/play?seed=demo')
   for (let day = 1; day < 5; day++) {
     await endDay(page, day)
     await button(page, copy.nextDayOf(copy.dayNames[day])).click()
@@ -51,7 +51,7 @@ test('بعد الجمعة: ملخص الأسبوع ثم أسبوع جديد', as
 })
 
 test('الحفظ يبقى بعد إعادة التحميل في منتصف الأسبوع', async ({ page }) => {
-  await page.goto('/?seed=demo')
+  await page.goto('/play?seed=demo')
   await endDay(page, 1)
   await button(page, copy.nextDayOf(copy.dayNames[1])).click()
   await page.reload()
@@ -59,7 +59,7 @@ test('الحفظ يبقى بعد إعادة التحميل في منتصف ال�
 })
 
 test('الخميس: طلب غامض رابعًا، وسؤال صاحبه قبل الكود', async ({ page }) => {
-  await page.goto('/?seed=demo')
+  await page.goto('/play?seed=demo')
   for (let day = 1; day < 4; day++) {
     await endDay(page, day)
     await button(page, copy.nextDayOf(copy.dayNames[day])).click()

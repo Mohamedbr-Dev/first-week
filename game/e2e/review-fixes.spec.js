@@ -30,7 +30,7 @@ async function humanDoubleClick(page, locator, gap) {
   await page.waitForTimeout(700)
 }
 
-test.beforeEach(({ page }) => page.goto('/?seed=demo'))
+test.beforeEach(({ page }) => page.goto('/play?seed=demo'))
 
 for (const gap of [100, 200, 300])
   test(`نقر مزدوج بشري على «شغّل» بفاصل ${gap}`, async ({ page }) => {
@@ -127,7 +127,7 @@ test('خطأ من مؤقت يظهر للاعب', async ({ page }) => {
 test('رابط ببذرة أخرى: تنبيه وزر رجوع، والرابط لا يتكرر بعد إعادة التحميل', async ({ page }) => {
   await button(page, copy.ask).click()
   await expect.poll(() => clock(page)).toBe('09:15')
-  await page.goto('/?seed=another')
+  await page.goto('/play?seed=another')
   await expect(page.getByText(copy.replacedDay)).toBeVisible()
   expect(new URL(page.url()).search).toBe('')
   await button(page, copy.restoreDay).click()
@@ -138,7 +138,7 @@ test('رابط ببذرة أخرى: تنبيه وزر رجوع، والرابط 
 
 test('تبويب قديم على رابط ببذرة لا يمحو يوم التبويب الآخر عند إعادة التحميل', async ({ page, context }) => {
   const second = await context.newPage()
-  await second.goto('/?seed=other')
+  await second.goto('/play?seed=other')
   await button(second, copy.ask).click()
   await expect.poll(() => clock(second)).toBe('09:15')
   await page.reload()

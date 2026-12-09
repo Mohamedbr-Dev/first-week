@@ -4,7 +4,7 @@ import { glossary } from '../src/content/glossary.js'
 
 // Seed "demo" opens on bug-discount; its third hint names `array` and `object`.
 test('المصطلحات تظهر بالإنجليزية ومعها شرح عربي', async ({ page }) => {
-  await page.goto('/?seed=demo')
+  await page.goto('/play?seed=demo')
   const ask = page.getByRole('button', { name: copy.ask, exact: true })
   for (let i = 0; i < 3; i++) await ask.click()
 
