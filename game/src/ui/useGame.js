@@ -38,7 +38,8 @@ function init(storage) {
 
 const forgetSeedInUrl = () => history.replaceState(null, '', location.pathname)
 
-export function useGame() {
+/** onSaved(world): called after each successful save on this device, unless another tab took over. */
+export function useGame({ onSaved } = {}) {
   const storage = useMemo(getStorage, [])
   const [first] = useState(() => init(storage))
   const [world, setWorld] = useState(first.world)
@@ -61,8 +62,12 @@ export function useGame() {
   // The link has done its job. Left in place, a reload would restart the day.
   useEffect(forgetSeedInUrl, [])
 
+  const onSavedRef = useRef(onSaved)
+  onSavedRef.current = onSaved
   useEffect(() => {
-    if (!otherTab && !saveWorld(storage, world)) setProblem('unavailable')
+    if (otherTab) return
+    if (saveWorld(storage, world)) onSavedRef.current?.(world)
+    else setProblem('unavailable')
   }, [world, otherTab, storage])
 
   useEffect(() => {

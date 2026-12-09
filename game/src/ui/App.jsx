@@ -16,8 +16,8 @@ function download(world) {
   URL.revokeObjectURL(url)
 }
 
-export function App({ account }) {
-  const game = useGame()
+export function App({ account, onSaved }) {
+  const game = useGame({ onSaved })
   const [importFailed, setImportFailed] = useState(false)
   const { world, problem } = game
 

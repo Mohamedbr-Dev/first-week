@@ -93,7 +93,7 @@ export const copy = {
   rollbackHelp: 'سريع وآمن، لكنك تخسر ميزة الصباح.',
   hotfixHelp: 'أو اكتب hotfix واعمل deploy: مكسب أكبر، ومخاطرة أكبر.',
 
-  account: { home: 'الصفحة الأولى', logIn: 'دخول لحفظ أسبوعك' },
+  account: { home: 'الصفحة الأولى', logIn: 'دخول لحفظ أسبوعك', notSynced: 'غير محفوظ في حسابك بعد' },
   dayNames: ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'],
   summaryTitle: (day) => `نهاية يوم ${day}`,
   broken: 'ما انكسر',

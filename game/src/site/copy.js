@@ -64,6 +64,11 @@ export const siteCopy = {
     unfinished: 'ما لم يكتمل',
     playOn: 'أكمل اللعب',
     signOut: 'خروج',
+    chooseTitle: 'أي أسبوع نكمل؟',
+    chooseText: 'في حسابك أسبوع، وعلى هذا الجهاز أسبوع آخر. اختر واحدًا.',
+    fromAccount: (day) => `أكمل من حسابك (${day})`,
+    fromDevice: (day) => `أكمل من هذا الجهاز (${day})`,
+    chooseNote: 'الأسبوع الذي لا تختاره يُحفظ نسخةً احتياطية على هذا الجهاز.',
   },
   en: {
     brand: 'Your First Week',
@@ -129,6 +134,11 @@ export const siteCopy = {
     unfinished: 'Unfinished',
     playOn: 'Keep playing',
     signOut: 'Log out',
+    chooseTitle: 'Which week do we continue?',
+    chooseText: 'Your account has one week, and this device has another. Pick one.',
+    fromAccount: (day) => `Continue from your account (${day})`,
+    fromDevice: (day) => `Continue from this device (${day})`,
+    chooseNote: 'The week you do not pick is kept as a backup on this device.',
   },
 }
 

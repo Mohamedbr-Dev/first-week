@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
 import { session, useSession } from '../account/session.js'
+import { useSync } from '../account/useSync.js'
 import { copy } from '../content/copy.js'
 import { App } from '../ui/App.jsx'
 import { AuthForm } from './AuthForm.jsx'
+import { ChooseSave } from './ChooseSave.jsx'
 import { siteCopy } from './copy.js'
 import { Landing } from './Landing.jsx'
 import { dirOf, useLang } from './lang.js'
@@ -11,9 +13,14 @@ import { Link, replace, useRoute } from './router.jsx'
 import { SiteHeader } from './SiteHeader.jsx'
 
 /** Shown in the game's status bar: who is signed in, or a way to sign in. */
-function GameAccount({ user }) {
+function GameAccount({ user, failing }) {
   return (
     <>
+      {user && failing && (
+        <span className="sync-note" role="status" data-testid="not-synced">
+          {copy.account.notSynced}
+        </span>
+      )}
       <Link to="/" className="link">{copy.account.home}</Link>
       {user ? (
         <Link to="/me" className="link" data-testid="account-name">{user.name}</Link>
@@ -27,7 +34,8 @@ function GameAccount({ user }) {
 export function Site() {
   const [route] = useRoute()
   const [lang, setLang] = useLang()
-  const { user } = useSession()
+  const { user, token, signOut } = useSession()
+  const sync = useSync({ token, signOut })
   // The game is Arabic whatever the site language.
   const pageLang = route === 'play' ? 'ar' : lang
   const t = siteCopy[pageLang]
@@ -35,6 +43,12 @@ export function Site() {
   useEffect(() => {
     session.start()
   }, [])
+
+  // Leaving the game sends what is still waiting.
+  const { flush } = sync
+  useEffect(() => {
+    if (route !== 'play') flush()
+  }, [route, flush])
 
   useEffect(() => {
     document.documentElement.lang = pageLang
@@ -49,7 +63,14 @@ export function Site() {
     if (away) replace(away)
   }, [away])
 
-  if (route === 'play') return <App account={<GameAccount user={user} />} />
+  if (sync.choice)
+    return (
+      <div className="site">
+        <ChooseSave lang={pageLang} choice={sync.choice} onChoose={sync.choose} />
+      </div>
+    )
+  if (route === 'play')
+    return <App key={sync.gameKey} account={<GameAccount user={user} failing={sync.failing} />} onSaved={sync.onSaved} />
   if (away) return null
 
   const nav = user ? (

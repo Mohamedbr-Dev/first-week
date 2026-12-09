@@ -77,3 +77,52 @@ test('token مزوّر: خروج هادئ واللعبة تعمل', async ({ pag
   await expect(page.getByText(copy.account.logIn)).toBeVisible()
   await expect(page.getByTestId('clock')).toHaveText('09:00')
 })
+
+const clock = (page) => page.getByTestId('clock')
+
+test('اللعب على جهاز ثانٍ يكمل من الحساب', async ({ page, browser }) => {
+  const email = freshEmail()
+  await signUp(page, email)
+  await expect(clock(page)).toHaveText('09:00')
+  await button(page, copy.ask).click()
+  await expect(clock(page)).toHaveText('09:15')
+  // Leaving the game sends what is waiting.
+  await page.getByText(copy.account.home).click()
+
+  const other = await (await browser.newContext({ locale: 'ar' })).newPage()
+  await other.goto('/play')
+  await expect(clock(other)).toHaveText('09:00') // a guest's untouched Monday
+  await logIn(other, email)
+  await expect(other).toHaveURL(/\/play$/)
+  await expect(clock(other)).toHaveText('09:15')
+})
+
+test('حفظان مختلفان: اللاعب يختار', async ({ page, browser }) => {
+  const email = freshEmail()
+  await signUp(page, email)
+  await button(page, copy.ask).click()
+  await expect(clock(page)).toHaveText('09:15')
+  await page.getByText(copy.account.home).click()
+
+  const other = await (await browser.newContext({ locale: 'ar' })).newPage()
+  await other.goto('/play?seed=elsewhere')
+  await button(other, copy.run).click()
+  await expect(clock(other)).toHaveText('09:05')
+  await logIn(other, email)
+  await expect(other.getByRole('heading', { name: t.chooseTitle })).toBeVisible()
+  await button(other, t.fromAccount(t.dayNames[0])).click()
+  await expect(clock(other)).toHaveText('09:15')
+  // The device's own week is kept as the backup.
+  const backup = await other.evaluate(() => JSON.parse(localStorage.getItem('first-week/backup')))
+  expect(backup.seed).toBe('elsewhere')
+})
+
+test('السيرفر لا يرد بعد الدخول: تنبيه صغير واللعب مستمر', async ({ page }) => {
+  await signUp(page, freshEmail())
+  await expect(clock(page)).toHaveText('09:00')
+  await page.route('**/api/save', (route) => route.abort())
+  await button(page, copy.ask).click()
+  await expect(page.getByTestId('not-synced')).toBeVisible({ timeout: 10_000 })
+  await button(page, copy.run).click()
+  await expect(clock(page)).toHaveText('09:20')
+})
