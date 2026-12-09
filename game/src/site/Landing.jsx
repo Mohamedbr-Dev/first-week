@@ -4,7 +4,7 @@ import { GITHUB_URL, siteCopy } from './copy.js'
 import { Link } from './router.jsx'
 import { SiteHeader } from './SiteHeader.jsx'
 
-export function Landing({ lang, onLang, nav }) {
+export function Landing({ lang, onLang, nav, signedIn }) {
   const t = siteCopy[lang]
 
   // The free server sleeps when idle: wake it while the visitor reads.
@@ -26,8 +26,8 @@ export function Landing({ lang, onLang, nav }) {
             <Link to="/play" className="cta cta--primary">
               {t.tryNow}
             </Link>
-            <Link to="/signup" className="cta">
-              {t.signUp}
+            <Link to={signedIn ? '/me' : '/signup'} className="cta">
+              {signedIn ? t.me : t.signUp}
             </Link>
           </div>
           <p className="muted">{t.noAccountNote}</p>

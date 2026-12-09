@@ -15,7 +15,7 @@ function Meter({ label, value, tone }) {
   )
 }
 
-export function StatusBar({ world, busy, onEndDay, onExport, onImport }) {
+export function StatusBar({ world, busy, onEndDay, onExport, onImport, account }) {
   const [confirming, setConfirming] = useState(false)
   const working = world.phase === 'work'
 
@@ -43,6 +43,7 @@ export function StatusBar({ world, busy, onEndDay, onExport, onImport }) {
       </div>
 
       <div className="status__actions">
+        {account}
         <button className="link" onClick={onExport}>{copy.exportSave}</button>
         <label className="link">
           {copy.importSave}

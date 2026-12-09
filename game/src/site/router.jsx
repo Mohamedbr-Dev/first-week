@@ -13,6 +13,12 @@ export function go(path) {
   dispatchEvent(new PopStateEvent('popstate'))
 }
 
+/** Like go, without leaving the old page in the history. */
+export function replace(path) {
+  history.replaceState(null, '', path)
+  dispatchEvent(new PopStateEvent('popstate'))
+}
+
 export function useRoute() {
   const [route, setRoute] = useState(() => routeOf(location.pathname))
   useEffect(() => {
