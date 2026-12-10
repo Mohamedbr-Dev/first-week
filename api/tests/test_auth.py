@@ -178,3 +178,50 @@ def test_signup_is_rate_limited_per_address(client):
 def test_api_docs_are_not_served(client):
     assert client.get("/docs").status_code == 404
     assert client.get("/openapi.json").status_code == 404
+
+
+def test_behind_cloudflare_the_limit_follows_the_connecting_address(tmp_path):
+    """On Render the last X-Forwarded-For entry changes with every request (Cloudflare's own
+    servers), so the limit keys on CF-Connecting-IP, which Cloudflare sets and overwrites."""
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    app = create_app(f"sqlite+aiosqlite:///{tmp_path.as_posix()}/cf.db", SECRET, [ORIGIN], trust_proxy=True)
+    with TestClient(app) as c:
+        signup(c)
+        for i in range(10):
+            c.post(
+                "/api/auth/login",
+                json={"email": "sara@example.com", "password": "nope-nope"},
+                headers={"CF-Connecting-IP": "102.0.0.1", "X-Forwarded-For": f"10.0.0.{i}, 172.70.0.{i}"},
+            )
+        res = c.post(
+            "/api/auth/login",
+            json={"email": "sara@example.com", "password": "long-enough"},
+            headers={"CF-Connecting-IP": "102.0.0.1", "X-Forwarded-For": "10.9.9.9, 172.70.9.9"},
+        )
+        assert res.status_code == 429
+        # Another player is not caught by the first one's limit.
+        other = c.post(
+            "/api/auth/login",
+            json={"email": "sara@example.com", "password": "long-enough"},
+            headers={"CF-Connecting-IP": "102.0.0.2", "X-Forwarded-For": "172.70.9.9"},
+        )
+        assert other.status_code == 200
+
+
+def test_connecting_address_header_is_ignored_without_a_proxy(client):
+    signup(client)
+    for i in range(10):
+        client.post(
+            "/api/auth/login",
+            json={"email": "sara@example.com", "password": "nope-nope"},
+            headers={"CF-Connecting-IP": f"102.0.0.{i}"},
+        )
+    res = client.post(
+        "/api/auth/login",
+        json={"email": "sara@example.com", "password": "long-enough"},
+        headers={"CF-Connecting-IP": "102.9.9.9"},
+    )
+    assert res.status_code == 429

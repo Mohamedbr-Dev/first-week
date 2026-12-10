@@ -15,7 +15,7 @@ services:
         sync: false # the Neon connection string, pasted in Render
       - key: JWT_SECRET
         generateValue: true
-      # Behind Render's proxy: the login limit reads the address Render saw, the last X-Forwarded-For entry.
+      # Behind Render's proxy and Cloudflare: the rate limits read CF-Connecting-IP (see app/auth.py client_ip).
       - key: TRUST_PROXY
         value: "1"
       - key: ALLOWED_ORIGINS
