@@ -1,7 +1,9 @@
 // A pattern is a kind of human mistake. A site is one place in the project where
 // that mistake can be planted. Every site must pass the quality gate.
 
-export const patterns = [
+import { localized } from './locale.js'
+
+const patternsAr = [
   {
     id: 'shared-mutation',
     lesson:
@@ -103,6 +105,102 @@ export const patterns = [
     ],
   },
 ]
+
+// English lessons and hints, by pattern id.
+const textEn = {
+  'shared-mutation': {
+    lesson: "A function that changes what it received breaks whoever uses it next. Return a new copy and leave the original as it is.",
+    hints: [
+      'Before you block the repeat, ask: who owns the cart that went into the function? Is it still the same after the discount?',
+      'Try calling the function twice on the same cart, and print the cart after each call.',
+      'In JavaScript an `array` and an `object` are passed `by reference`, so any change inside the function is seen by everyone.',
+    ],
+  },
+  'zero-as-empty': {
+    lesson: 'Zero is a real value, not an empty one. Always ask: what happens if the value is 0?',
+    hints: [
+      'Read every new line and ask: what is the strangest allowed value that can reach here?',
+      'Look for a place that picks a `default` value. When exactly does it pick it?',
+      'Some values are `falsy` even though they are perfectly valid, like 0. Remember the difference between "nothing" and "zero".',
+    ],
+  },
+  'missing-await': {
+    lesson: "What you don't wait for, you don't know the result of. A `Promise` you didn't await can fail after you've announced success.",
+    hints: [
+      "When does the code decide the order is paid: before the bank's answer or after it?",
+      'In the scratchpad, use a gateway that always declines, and look at what the order returns and what shows in the log.',
+      "An `async` function returns a `Promise` straight away. An error inside it only reaches you if you await it.",
+    ],
+  },
+  'double-run': {
+    lesson: 'Any money operation can be sent twice. Make it `idempotent`: check first, then act.',
+    hints: [
+      'What happens if the same request, with the same id, arrives a second time?',
+      'The ledger is written after every charge. Who reads from it?',
+      'An `idempotent` operation asks "have I done this before?" before doing it.',
+    ],
+  },
+  'off-by-one': {
+    lesson: 'Edges are where bugs hide. Always ask: what happens at the edge itself, not before it or after it?',
+    hints: [
+      'Try the case right at the edge: the last piece, or the last attempt.',
+      'Read every comparison in the file and say out loud: is the edge itself inside or outside?',
+      'The difference between < and <= is one character, and its result is an angry customer.',
+    ],
+  },
+  'text-plus-number': {
+    lesson: 'What comes from a form or from settings may be text. Turn it into a number before adding, or you will glue it instead of adding it.',
+    hints: [
+      'Try with the value as it really arrives from the page, not as you wish it arrived.',
+      'Print the strange result. Does it look like two numbers stuck together?',
+      'A + between a `string` and a `number` glues instead of adding: "2" and 0.5 become "20.5".',
+    ],
+  },
+  'swallowed-error': {
+    lesson: "An error you hide doesn't go away; it shows up later somewhere worse. If you don't know what to do with it, let it bubble up.",
+    hints: [
+      'What happens when everything fails? Try the case that never succeeds.',
+      'Look for the place where the error stops. What happens to it after that?',
+      'A `catch` that prints the error, or returns something ordinary, makes the caller think everything worked.',
+    ],
+  },
+  'cache-key': {
+    lesson: "A `cache` key must carry everything that changes the result. If something is missing, one customer gets another customer's result.",
+    hints: [
+      'Try two slightly different requests, one after the other. Did the second get the result of the first?',
+      'Look at the key everything is stored under. What changes the result but is not in it?',
+      'A `cache` answers one question: "have I seen this before?". If the key is incomplete, it says yes and is wrong.',
+    ],
+  },
+  'state-before-success': {
+    lesson: "Don't record that something happened before it actually did. If the operation fails afterwards, the record keeps saying something untrue.",
+    hints: [
+      'Try the case where the payment fails, then try again.',
+      'Put the lines in order in your head: what gets recorded, when, and what if everything stops in between?',
+      'A record written before success believes itself: "I paid", and the bank took nothing.',
+    ],
+  },
+  'whole-request': {
+    lesson: 'A small feature is all details: the edge itself, and what must not change. Read the whole request before you write a line.',
+    hints: [
+      'Read the request word by word, and underline every number and every "or more" and "less than".',
+      'Try the function in the scratchpad right at the edge: the exact value the request mentions.',
+      'The request also says what must not happen. Did you check that it doesn\'t?',
+    ],
+  },
+  'ask-first': {
+    lesson: "A vague request isn't solved by guessing. The right question before the code saves a whole day after it.",
+    hints: [
+      'The request is incomplete on purpose. Before you write, ask its owner about the condition: when exactly?',
+      'Of the questions, which one would change the code if its answer changed? That is the useful question.',
+      "If you write without asking, you're guessing the condition, and the customer won't guess along with you.",
+    ],
+  },
+}
+
+const patternsEn = patternsAr.map((pattern) => ({ ...pattern, ...textEn[pattern.id] }))
+
+export const patterns = localized({ ar: patternsAr, en: patternsEn })
 
 const checkoutBefore = `const { subtotal } = require('./cart.js')
 const { round2 } = require('./money.js')

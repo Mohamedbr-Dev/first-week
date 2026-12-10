@@ -1,11 +1,13 @@
-export const characters = {
+import { localized } from './locale.js'
+
+const charactersAr = {
   salma: { name: 'سلمى', role: 'قائدة الفريق', avatar: '☕' },
   yassine: { name: 'ياسين', role: 'دعم العملاء', avatar: '🎧' },
 }
 
 // `base` is the normal pool. `afterExplosion` replaces it once something blew up
 // today; `afterUnfinished` wins over both when the day ended with work left.
-export const lines = {
+const linesAr = {
   salma: {
     greet: {
       base: [
@@ -165,6 +167,175 @@ export const lines = {
     },
   },
 }
+
+const charactersEn = {
+  salma: { name: 'Salma', role: 'Team lead', avatar: '☕' },
+  yassine: { name: 'Yassine', role: 'Customer support', avatar: '🎧' },
+}
+
+const linesEn = {
+  salma: {
+    greet: {
+      base: [
+        "Welcome to Kangaroo Express. We deliver everything, sometimes even the same day. Your desk is ready; the coffee isn't.",
+        "Good morning. First day? Great. Only one rule here: we don't deploy on Fridays. Today isn't Friday, sadly.",
+        'Hi. The code you are about to see was written by smart, tired people. Be kind to it.',
+      ],
+      laterDay: [
+        'Good morning. The coffee is ready this time, and so are the tickets.',
+        'New day. Yassine got here before me, which is a bad sign.',
+        "Welcome back. Yesterday is yesterday; today has enough on its own.",
+      ],
+      friday: [
+        "Friday. Friendly reminder: we don't deploy on Fridays. Less friendly reminder: customers don't know that rule.",
+        "Last day of the week. Let's keep it boring, in the best sense of the word.",
+        'Friday! Whatever breaks today stays broken until Monday. No pressure.',
+      ],
+    },
+    'new-ticket': {
+      base: [
+        'This one is yours. Take your time, but not all of it.',
+        'I have a small thing. "Small" is relative, of course.',
+        'Got a minute? The question is a formality.',
+      ],
+      afterExplosion: [
+        "This one is yours. And this time, let's try it before the deploy, shall we?",
+        "New task. Nobody is angry about what happened, but Yassine is breathing loudly.",
+        'Take this one. I trust you, and I trust the tests too. Maybe slightly more.',
+      ],
+    },
+    explain: {
+      base: ['I know this one well:', "I wrote it two years ago and haven't forgotten yet:", 'In short, without solving it for you:'],
+    },
+    hint: {
+      base: ['Good question. Let me answer with a better one:', "I won't give you the fix, but I'll give you the lens:", 'I was waiting for you to ask. Think about this:'],
+    },
+    'good-outcome': {
+      base: [
+        'A review right on target. You saved the intern a long night.',
+        "You spotted what the tests didn't. That's the job.",
+        "Excellent eye. I'll pretend I would have noticed it too.",
+      ],
+    },
+    bounced: {
+      base: [
+        'The intern asks: "Where exactly is the problem?" So do I. Review it again.',
+        'You rejected the PR, but the lines you marked are fine. The problem is elsewhere.',
+        'Your gut says something is wrong, and your gut is right. But point at the right line.',
+      ],
+    },
+    'bounced-noisy': {
+      base: [
+        'The problem is among the lines you marked, but the intern got lost in the other marks. Point at it alone.',
+        'You found it, then kept going. Keep the mark that matters and drop the rest.',
+        "You saw the bug, and I see it with you. But nobody reads a crowded review. Trim it.",
+      ],
+    },
+    rollback: {
+      base: [
+        'Clean rollback. We lost the morning feature and won the afternoon.',
+        "A calm call in the middle of a fire. Sometimes the best code is yesterday's.",
+        'One version back. No heroics, no disasters. I like that.',
+      ],
+    },
+    'review-false-marks': {
+      base: [
+        'You also marked a line that was fine. The intern stared at it for fifteen minutes.',
+        'Small note: not every strange line is a wrong line.',
+        'One comment too many in the review. Fine, but precision saves everyone time.',
+      ],
+    },
+    'day-end': {
+      base: [
+        "The day is over and nothing caught fire. That's the highest rating I give.",
+        "Good first day. Tomorrow we'll get you a real chair.",
+        'Thanks for today. Go before Yassine finds a new ticket.',
+      ],
+      afterExplosion: [
+        'Something blew up today, and you fixed what you could. Welcome to the profession.',
+        "Everyone in this room has broken production once. You just did it early, that's all.",
+        'Tough day. Write down what you learned now before you forget, then go sleep.',
+      ],
+      afterUnfinished: [
+        "We're leaving with unfinished work on the desk. Fine once, but problems don't sleep when we do.",
+        "Things were left hanging today. I'll finish what I can tonight, and we'll talk tomorrow.",
+        'The day ended before we did. Next time, ask for help sooner.',
+      ],
+      friday: [
+        "Your first week is over. You didn't run away, and that alone is an achievement.",
+        "A whole week! Shut down the laptop, and don't open the logs on your weekend.",
+        "Well done. Next Monday you'll be the one explaining things to the new intern.",
+      ],
+    },
+  },
+  yassine: {
+    'new-ticket': {
+      base: [
+        "Help! The phone won't stop.",
+        "I have a customer on the line and a headache, and I think they're related.",
+        'Disaster! Okay, half a disaster. But a loud one.',
+      ],
+      afterExplosion: [
+        "New ticket. I'm calm. I'm very calm. Do I look calm?",
+        "The phone again! After today I'm scared of its ring.",
+        'Sorry, one more. Customers are still talking about the last one.',
+      ],
+    },
+    'good-outcome': {
+      base: [
+        "The customer thanked us! I kept the recording and I'll listen to it before bed.",
+        "The phone went quiet! I didn't know the office had an air-conditioner sound.",
+        "The complaints are gone! I'll cry, but professionally.",
+      ],
+    },
+    explosion: {
+      base: [
+        "The deploy blew up! I have seven calls and three are from my mum. She's a customer too.",
+        'The problem is still here, and it brought friends!',
+        "Remember the last deploy? Customers remember it well. Not fondly.",
+      ],
+    },
+    regression: {
+      base: [
+        "The first complaint is gone, but one we've never seen showed up!",
+        'We fixed a window and broke a door. Other customers are on the line now.',
+        'I have a brand-new complaint, and it started right after your update.',
+      ],
+    },
+    'pr-explosion': {
+      base: [
+        "The PR we approved reached customers. Customers didn't approve it.",
+        "The intern's update is on every phone now, and so are the complaints!",
+        "Who approved the intern's update? Asking because seven customers are asking.",
+      ],
+    },
+    'day-end': {
+      base: [
+        "I'm leaving on time! First time since last Ramadan.",
+        'A quiet day. Suspicious, but quiet.',
+        "I wrote your name on a mug. That's the highest honour here.",
+      ],
+      afterExplosion: [
+        'We survived. My mum says she forgives you.',
+        "I'll dream about the phone tonight, but thanks for staying till the end.",
+        'Long day. Tomorrow I bring the cake, you bring the tests.',
+      ],
+      afterUnfinished: [
+        "The phone is still ringing and you're turning off the lights? Fine. I'll answer by candlelight.",
+        "I'll tell customers we're \"working on it\". For the tenth time today.",
+        "Tickets are still open. I'll sleep with my headset on.",
+      ],
+      friday: [
+        'The phone is finally silent. I\'m going to the beach to forget the word "order".',
+        "Happy weekend! If the phone rings, I'm in another country.",
+        'Long week. Thanks for staying, even when everything blew up.',
+      ],
+    },
+  },
+}
+
+export const characters = localized({ ar: charactersAr, en: charactersEn })
+export const lines = localized({ ar: linesAr, en: linesEn })
 
 export function lineFor({ characterId, situation, world, rng }) {
   const pools = lines[characterId][situation]

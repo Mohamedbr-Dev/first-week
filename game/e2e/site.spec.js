@@ -29,15 +29,6 @@ test('«جرّب الآن» يفتح اللعبة', async ({ page }) => {
   await expect(page.getByTestId('clock')).toHaveText('09:00')
 })
 
-test('اللعبة بالعربية ولو كان الموقع بالإنجليزية', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('button', { name: siteCopy.ar.otherLang }).click()
-  await page.goto('/play')
-  await expect(html(page)).toHaveAttribute('dir', 'rtl')
-  await expect(html(page)).toHaveAttribute('lang', 'ar')
-  await expect(page.getByTestId('clock')).toBeVisible()
-})
-
 test('صور الصفحة تُحمَّل', async ({ page }) => {
   await page.goto('/')
   for (const img of await page.locator('.shots img').all()) {

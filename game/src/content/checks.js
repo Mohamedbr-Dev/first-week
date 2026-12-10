@@ -1,5 +1,7 @@
 // Visible checks cover the happy path only: the team's suite is incomplete on purpose.
-export const visibleChecks = [
+import { localized } from './locale.js'
+
+const visibleAr = [
   {
     id: 'round',
     name: 'التقريب لخانتين',
@@ -123,7 +125,7 @@ assert.equal(loyaltyDiscount({ items: [{ id: 'tea', price: 20, qty: 1 }] }, { id
   },
 ]
 
-export const hiddenChecks = [
+const hiddenAr = [
   {
     id: 'discount-original-untouched',
     name: 'الخصم لا يغيّر السلة الأصلية',
@@ -383,3 +385,116 @@ assert.equal(canCancel({ id: 'o3', status: 'delivered' }), false)`,
     steps: ['طلب مدفوع لم يخرج بعد يمكن إلغاؤه.', 'طلب خرج مع السائق (shipped) لا يُلغى.', 'وطلب وصل (delivered) لا يُلغى.'],
   },
 ]
+
+// English names and steps; the test sources come from the Arabic entries.
+const textEn = {
+  round: { name: 'Rounding to two decimals' },
+  subtotal: { name: 'Cart subtotal' },
+  qty: { name: 'Changing the quantity' },
+  discount: { name: '10% off the price' },
+  shipping: { name: 'Free delivery from 50' },
+  stock: { name: 'Reserving stock' },
+  retry: { name: 'Retrying after a failure' },
+  charge: { name: 'Charging an order' },
+  order: { name: 'A paid order' },
+  'checkout-total': { name: 'Order total with delivery' },
+  quote: { name: 'Delivery price' },
+  'session-cart': { name: "A customer's cart and payment" },
+  bulk: { name: 'Quantity discount' },
+  minimum: { name: 'Minimum order' },
+  'price-text': { name: 'Price on the receipt' },
+  loyal: { name: 'Loyal customer discount' },
+  'low-stock': { name: 'Low-stock list' },
+  cancel: { name: 'Cancelling a paid order' },
+  'discount-original-untouched': {
+    name: 'The discount leaves the original cart alone',
+    steps: [
+      '10% off a price of 20 gives 18.',
+      'The same discount a second time also gives 18, not 16.2.',
+      'The original cart keeps its price of 20 after the discount.',
+      '50% off the same cart gives 10: every call computes from scratch.',
+    ],
+  },
+  'add-original-untouched': {
+    name: 'Adding leaves the original cart alone',
+    steps: [
+      'The empty cart stays empty after adding to it.',
+      'The first cart holds the tea only.',
+      'The second cart holds the bread only, without the tea.',
+    ],
+  },
+  'add-same-item': { name: 'Adding the same item adds up the quantity' },
+  'free-from-zero': {
+    name: 'A threshold of zero means delivery is always free',
+    steps: ['A free-delivery threshold of 0 means every order ships free.', 'With no threshold at all, delivering an order of 5 costs 7.'],
+  },
+  'qty-zero-removes': {
+    name: 'Quantity zero removes the item',
+    steps: ['Quantity 0 removes the item from the cart.', 'A missing quantity means quantity 1, not removal.'],
+  },
+  'declined-not-paid': { name: "A declined card doesn't mean a paid order", steps: ["A declined card doesn't make the order paid."] },
+  'no-double-charge': {
+    name: 'The same order is never charged twice',
+    steps: ['The same order, with the same id, is charged only once.', 'A new order with a different id is charged as usual.'],
+  },
+  'out-of-stock': { name: 'No reserving beyond what is in stock' },
+  'retry-gives-up': { name: 'Retrying gives up in the end' },
+  'last-unit': { name: 'The last unit in stock sells', steps: ['The last two units in stock can be reserved, leaving 0.'] },
+  'charge-retries': { name: "One network drop doesn't fail the payment", steps: ["A single network drop doesn't stop the payment: the second attempt succeeds."] },
+  'service-fee-text': {
+    name: 'The service fee from the settings page',
+    steps: ['A service fee written as text, "1.5", adds up as a number: 20, 7 and 1.5 make 28.5.', 'A numeric service fee, 2, adds up too: 29.'],
+  },
+  'quote-from-form': { name: 'The weight from the order form', steps: ['A weight that arrives as text, "2", gives the same price as the number 2: 10.'] },
+  'quote-per-weight': {
+    name: 'Each weight gets its own price',
+    steps: ['A 1 kg parcel to Tunis costs 8.', "Then a 3 kg parcel to Tunis costs 12, not the first parcel's price.", 'And a 1 kg parcel to a remote area costs 18.'],
+  },
+  'reserve-all-out-of-stock': { name: 'No order with an out-of-stock item', steps: ['An order with an out-of-stock item is rejected whole, with an out of stock error.'] },
+  'own-cart': {
+    name: 'Each customer has their own cart',
+    steps: ["A new customer doesn't see what another customer added.", 'And the first customer finds the tea in their cart.'],
+  },
+  'cart-kept-on-decline': {
+    name: "A declined card doesn't empty the cart",
+    steps: ['After a declined card the cart stays as it was, so the customer can try another card.'],
+  },
+  'failed-charge-retry': {
+    name: 'A failed payment can be retried',
+    steps: ['After a declined card, the same order is charged when the customer retries with another card.', 'And the order becomes paid.'],
+  },
+  'bulk-edges': {
+    name: 'Quantity discount from 3 pieces',
+    steps: ['Exactly 3 boxes of tea get the discount: 9 instead of 10.', 'Only two boxes of salt get no discount.', 'And the original cart keeps its price of 10.'],
+  },
+  'minimum-edges': {
+    name: 'Exactly the minimum',
+    steps: ['An order of exactly 5 is accepted.', 'An order of 4.99 is rejected with a below minimum error.', 'And not a millime is charged before the rejection.'],
+  },
+  'price-text-edges': {
+    name: 'Always two decimals',
+    steps: ['A price of 3 is written 3.00 TND.', 'Free is written 0.00 TND.', 'And 1.005 is written 1.01 TND, with the same rounding as the maths.'],
+  },
+  'loyal-from-five': {
+    name: 'Loyal from 5 orders',
+    steps: ['A customer with 5 earlier orders gets the discount: 18 instead of 20.', 'A customer with only 4 earlier orders pays 20.'],
+  },
+  'low-stock-edges': {
+    name: 'The list leaves out what ran out',
+    steps: [
+      'An item with 3 pieces left shows on the list.',
+      'An item with 4 left does not.',
+      'An item that ran out completely does not show here; it has its own list.',
+      'And an item with one piece left shows.',
+    ],
+  },
+  'cancel-too-late': {
+    name: 'No cancelling once the driver has left',
+    steps: ["A paid order that hasn't left yet can be cancelled.", 'An order that left with the driver (shipped) cannot be cancelled.', 'And a delivered order cannot be cancelled.'],
+  },
+}
+
+const inEnglish = (checks) => checks.map((check) => ({ ...check, ...textEn[check.id] }))
+
+export const visibleChecks = localized({ ar: visibleAr, en: inEnglish(visibleAr) })
+export const hiddenChecks = localized({ ar: hiddenAr, en: inEnglish(hiddenAr) })

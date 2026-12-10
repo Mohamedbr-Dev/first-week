@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import models  # noqa: F401  registers the tables
-from app.auth import LOGIN_LIMIT, LOGIN_WINDOW, RateLimiter
+from app.auth import LOGIN_LIMIT, LOGIN_WINDOW, SIGNUP_LIMIT, SIGNUP_WINDOW, RateLimiter
 from app.auth import router as auth_router
 from app.saves import router as saves_router
 from app.db import Base, make_engine, make_sessions
@@ -26,7 +26,13 @@ def async_url(url: str) -> str:
     return urlunsplit(parts._replace(scheme="postgresql+asyncpg", query=urlencode(query)))
 
 
-def create_app(database_url: str, jwt_secret: str, allowed_origins: list[str], trust_proxy: bool = False) -> FastAPI:
+def create_app(
+    database_url: str,
+    jwt_secret: str,
+    allowed_origins: list[str],
+    trust_proxy: bool = False,
+    signup_limit: int = SIGNUP_LIMIT,
+) -> FastAPI:
     engine = make_engine(async_url(database_url))
 
     @asynccontextmanager
@@ -36,11 +42,13 @@ def create_app(database_url: str, jwt_secret: str, allowed_origins: list[str], t
         yield
         await engine.dispose()
 
-    app = FastAPI(title="First Week API", lifespan=lifespan)
+    # No public API docs: the only client is the game.
+    app = FastAPI(title="First Week API", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.sessions = make_sessions(engine)
     app.state.jwt_secret = jwt_secret
     app.state.trust_proxy = trust_proxy
     app.state.login_limiter = RateLimiter(LOGIN_LIMIT, LOGIN_WINDOW)
+    app.state.signup_limiter = RateLimiter(signup_limit, SIGNUP_WINDOW)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins,
@@ -63,7 +71,9 @@ def _from_env() -> FastAPI:
         raise RuntimeError("JWT_SECRET must be set, 32 characters or more")
     origins = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()]
     trust_proxy = os.environ.get("TRUST_PROXY") == "1"
-    return create_app(os.environ["DATABASE_URL"], secret, origins, trust_proxy)
+    # Only the end-to-end tests raise it: they sign up many players from one address.
+    signup_limit = int(os.environ.get("SIGNUP_LIMIT", SIGNUP_LIMIT))
+    return create_app(os.environ["DATABASE_URL"], secret, origins, trust_proxy, signup_limit)
 
 
 app = _from_env() if os.environ.get("DATABASE_URL") else None
