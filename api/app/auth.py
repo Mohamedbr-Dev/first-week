@@ -46,11 +46,20 @@ class RateLimiter:
 
 
 def client_ip(request: Request) -> str:
-    """Behind a trusted proxy, the address the proxy saw: the last X-Forwarded-For entry.
-    The entries before it come from the client and can be anything."""
-    forwarded = request.headers.get("x-forwarded-for") if request.app.state.trust_proxy else None
-    if forwarded:
-        return forwarded.split(",")[-1].strip()
+    """The player's address, for the rate limits.
+
+    Behind the proxy (Render, with Cloudflare in front) the last X-Forwarded-For entry is one of
+    Cloudflare's servers and changes with every request, and the entries before it come from the
+    client. Cloudflare puts the address that connected to it in CF-Connecting-IP and overwrites any
+    value the client sent, so that header comes first. The last X-Forwarded-For entry stays as the
+    fallback for a proxy without Cloudflare."""
+    if request.app.state.trust_proxy:
+        connecting = request.headers.get("cf-connecting-ip", "").strip()
+        if connecting:
+            return connecting
+        forwarded = request.headers.get("x-forwarded-for")
+        if forwarded:
+            return forwarded.split(",")[-1].strip()
     return request.client.host if request.client else "unknown"
 
 
