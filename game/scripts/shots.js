@@ -2,6 +2,8 @@
 import { copyFileSync, mkdirSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 import { createServer } from 'vite'
+import { copy } from '../src/content/copy.js'
+import { setLocale } from '../src/content/locale.js'
 
 mkdirSync('../docs/screenshots', { recursive: true })
 const server = await createServer({ server: { port: 4299, strictPort: true }, logLevel: 'error' })
@@ -15,22 +17,29 @@ async function page(width, height) {
 }
 
 try {
-  const game = await page(1280, 760)
-  await game.goto(`${base}/play?seed=demo`)
-  await game.getByTestId('clock').waitFor()
-  await game.locator('.cm-content').first().waitFor()
-  await game.screenshot({ path: 'public/shots/desk.png' })
+  // The game in each language, for the landing page and the README.
+  for (const lang of ['ar', 'en']) {
+    setLocale(lang)
+    mkdirSync(`public/shots/${lang}`, { recursive: true })
+    const game = await page(1280, 760)
+    await game.addInitScript((l) => localStorage.setItem('first-week/lang', l), lang)
+    await game.goto(`${base}/play?seed=demo`)
+    await game.getByTestId('clock').waitFor()
+    await game.locator('.cm-content').first().waitFor()
+    await game.screenshot({ path: `public/shots/${lang}/desk.png` })
 
-  await game.getByRole('button', { name: 'Deploy' }).first().click()
-  await game.getByTestId('ticket-m2').click()
-  await game.locator('.review').first().waitFor()
-  await game.waitForTimeout(300)
-  await game.screenshot({ path: 'public/shots/review.png' })
+    await game.getByRole('button', { name: copy.deploy }).first().click()
+    await game.getByTestId('ticket-m2').click()
+    await game.locator('.review').first().waitFor()
+    await game.waitForTimeout(300)
+    await game.screenshot({ path: `public/shots/${lang}/review.png` })
 
-  await game.getByRole('button', { name: 'أنهِ اليوم' }).click()
-  await game.getByRole('button', { name: 'نعم' }).click().catch(() => {})
-  await game.waitForTimeout(800)
-  await game.screenshot({ path: 'public/shots/summary.png' })
+    await game.getByRole('button', { name: copy.endDay }).click()
+    await game.getByRole('button', { name: copy.yes }).click().catch(() => {})
+    await game.waitForTimeout(800)
+    await game.screenshot({ path: `public/shots/${lang}/summary.png` })
+    await game.context().close()
+  }
 
   const landing = await page(1200, 630)
   await landing.goto(base)
@@ -47,7 +56,7 @@ try {
     await readme.waitForTimeout(300)
     await readme.screenshot({ path: `../docs/screenshots/landing-${lang}.png` })
   }
-  for (const name of ['desk', 'review', 'summary']) copyFileSync(`public/shots/${name}.png`, `../docs/screenshots/${name}.png`)
+  for (const name of ['desk', 'review', 'summary']) copyFileSync(`public/shots/en/${name}.png`, `../docs/screenshots/${name}.png`)
 } finally {
   await browser.close()
   await server.close()
