@@ -316,6 +316,7 @@ test('تصدير ثم استيراد', async ({ page }) => {
   await button(page, copy.ask).click()
   await expect.poll(() => clock(page)).toBe('09:15')
   const download = page.waitForEvent('download')
+  await page.getByText(copy.saveFile).click()
   await button(page, copy.exportSave).click()
   const path = await (await download).path()
   await button(page, copy.ask).click()

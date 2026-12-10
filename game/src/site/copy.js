@@ -1,11 +1,11 @@
-// Texts of the pages around the game, in both languages. The game itself stays Arabic (src/content/copy.js).
+// Texts of the pages around the game, in both languages. The game's own text is in src/content.
 export const siteCopy = {
   ar: {
     brand: 'أسبوعك الأول',
     otherLang: 'English',
     otherLangCode: 'en',
     tagline: 'محاكي أسبوع عمل لمطوّر مبتدئ',
-    lead: 'أول أسبوع لك في شركة توصيل صغيرة. Bugs يبلّغ عنها العملاء، ثم مراجعة PR، ثم Incident في production، ثم طلبات غامضة من زملائك. الكود حقيقي ويعمل في متصفحك، والساعة تمشي.',
+    lead: 'أول أسبوع لك في «كنغر إكسبرس»، شركة توصيل ناشئة. Bugs يبلّغ عنها العملاء، ثم مراجعة PR، ثم Incident في production، ثم طلبات غامضة من زملائك. الكود حقيقي ويعمل في متصفحك، والساعة تمشي.',
     tryNow: 'جرّب الآن دون حساب',
     signUp: 'أنشئ حسابًا',
     logIn: 'دخول',
@@ -75,7 +75,7 @@ export const siteCopy = {
     otherLang: 'العربية',
     otherLangCode: 'ar',
     tagline: "A junior developer's first week, simulated",
-    lead: 'Your first week at a small delivery startup. Bugs reported by customers, PR reviews, an incident in production, vague requests from teammates. The code is real, it runs in your browser, and the clock is ticking.',
+    lead: 'Your first week at Kangaroo Express, a small delivery startup. Bugs reported by customers, PR reviews, an incident in production, vague requests from teammates. The code is real, it runs in your browser, and the clock is ticking.',
     tryNow: 'Try it now, no account',
     signUp: 'Create an account',
     logIn: 'Log in',

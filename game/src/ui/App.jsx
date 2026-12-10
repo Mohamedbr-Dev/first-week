@@ -16,7 +16,7 @@ function download(world) {
   URL.revokeObjectURL(url)
 }
 
-export function App({ account, onSaved }) {
+export function App({ account, home, onSaved }) {
   const game = useGame({ onSaved })
   const [importFailed, setImportFailed] = useState(false)
   const { world, problem } = game
@@ -33,6 +33,7 @@ export function App({ account, onSaved }) {
         onExport={onExport}
         onImport={onImport}
         account={account}
+        home={home}
       />
       <div role="status" className="banners">
         {problem === 'corrupt' && <p className="banner">{copy.corruptSave}</p>}

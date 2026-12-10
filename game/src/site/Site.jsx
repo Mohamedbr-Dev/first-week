@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { session, useSession } from '../account/session.js'
 import { useSync } from '../account/useSync.js'
 import { copy } from '../content/copy.js'
+import { setLocale } from '../content/locale.js'
 import { App } from '../ui/App.jsx'
 import { AuthForm } from './AuthForm.jsx'
 import { ChooseSave } from './ChooseSave.jsx'
@@ -12,8 +13,18 @@ import { Me } from './Me.jsx'
 import { Link, replace, useRoute } from './router.jsx'
 import { SiteHeader } from './SiteHeader.jsx'
 
-/** Shown in the game's status bar: who is signed in, or a way to sign in. */
-function GameAccount({ user, failing }) {
+/** The game's brand doubles as the way back to the site. */
+function GameHome({ className, children }) {
+  return (
+    <Link to="/" className={className} aria-label={`${copy.title} · ${copy.account.home}`}>
+      {children}
+    </Link>
+  )
+}
+
+/** Shown in the game's status bar: language, then who is signed in or a way to sign in. */
+function GameAccount({ user, failing, lang, onLang }) {
+  const t = siteCopy[lang]
   return (
     <>
       {user && failing && (
@@ -21,11 +32,15 @@ function GameAccount({ user, failing }) {
           {copy.account.notSynced}
         </span>
       )}
-      <Link to="/" className="link">{copy.account.home}</Link>
+      <button className="chip" lang={t.otherLangCode} onClick={() => onLang(t.otherLangCode)}>
+        {t.otherLang}
+      </button>
       {user ? (
-        <Link to="/me" className="link" data-testid="account-name">{user.name}</Link>
+        <Link to="/me" className="chip chip--user" data-testid="account-name" title={copy.account.profile}>
+          {user.name}
+        </Link>
       ) : (
-        <Link to="/login" className="link">{copy.account.logIn}</Link>
+        <Link to="/login" className="chip chip--cta">{copy.account.logIn}</Link>
       )}
     </>
   )
@@ -36,9 +51,10 @@ export function Site() {
   const [lang, setLang] = useLang()
   const { user, token, signOut } = useSession()
   const sync = useSync({ token, signOut })
-  // The game is Arabic whatever the site language.
-  const pageLang = route === 'play' ? 'ar' : lang
+  const pageLang = lang
   const t = siteCopy[pageLang]
+  // The game reads its text from the active locale while it renders.
+  setLocale(lang)
 
   useEffect(() => {
     session.start()
@@ -70,7 +86,14 @@ export function Site() {
       </div>
     )
   if (route === 'play')
-    return <App key={sync.gameKey} account={<GameAccount user={user} failing={sync.failing} />} onSaved={sync.onSaved} />
+    return (
+      <App
+        key={`${sync.gameKey}-${lang}`}
+        account={<GameAccount user={user} failing={sync.failing} lang={lang} onLang={setLang} />}
+        home={GameHome}
+        onSaved={sync.onSaved}
+      />
+    )
   if (away) return null
 
   const nav = user ? (

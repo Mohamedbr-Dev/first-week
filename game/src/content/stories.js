@@ -1,5 +1,7 @@
 // Each story describes what the customer sees, never where the bug lives.
-export const stories = {
+import { localized } from './locale.js'
+
+const storiesAr = {
   'bug-discount': {
     from: 'yassine',
     subject: 'زبونة رأت سعرًا مختلفًا كل مرة!',
@@ -214,3 +216,114 @@ console.log(canCancel({ id: 'o9', status: 'delivered' }))
     ],
   },
 }
+
+// English text only; the code snippets and senders come from the Arabic entries.
+const textEn = {
+  'bug-discount': {
+    subject: 'A customer sees a different price every time!',
+    body: 'Mrs Houda opened the checkout page and saw 18. She refreshed and saw 16.2. A third refresh: 14.58. Now she is sitting there refreshing, waiting for everything to become free. Her coupon is 10%, once only!',
+  },
+  'bug-additem': {
+    subject: 'Customer ordered tea and got a fridge',
+    body: 'Two customers shopping at the same time. The first added tea, the second added a fridge. The first swears the fridge appeared in his cart on its own. The driver is now outside his building with a fridge, fifth floor, no lift.',
+  },
+  'pr-shipping': {
+    subject: 'Please review this PR',
+    body: "The intern added a new setting: each shop picks the amount above which delivery becomes free. Some shops want delivery always free, with no minimum at all. The tests are all green, and that's exactly what worries me.",
+  },
+  'pr-setqty': {
+    subject: 'A small review before lunch',
+    body: 'The intern improved quantity changes: if no quantity arrives we treat it as one, and if the customer lowers the quantity all the way the item leaves the cart. He says he tested it "more or less". I don\'t like "more or less".',
+  },
+  'inc-await': {
+    subject: '🔥 Free orders for everyone!',
+    body: 'The bank is declining cards, and we are telling people "Paid, thank you!" and shipping the orders. Someone ordered 40 jars of honey with a card that expired in 2019. The news is spreading in bargain-hunting groups. Do something!',
+  },
+  'inc-double': {
+    subject: '🔥 Customers are paying twice!',
+    body: "When a customer's connection drops, their phone resends the same order with the same number. Since this morning's update we charge it again. A man paid for one loaf of bread four times and is asking if it's made of gold.",
+  },
+  'bug-last-unit': {
+    subject: "The last two jars of thyme won't sell",
+    body: 'Stock says we have two jars of thyme. A customer orders both and the site says "out of stock". She orders one and it works. She orders the second and it says "out of stock". She is now convinced the thyme is hiding from her.',
+  },
+  'bug-reserve-all': {
+    subject: 'Paid for bread that never came',
+    body: 'A customer ordered bread and tea. The tea was sold out, yet we accepted the whole order and charged for it. He received the bread alone, with an invoice that includes the tea. He asks whether the tea is a "monthly subscription".',
+  },
+  'bug-clear-early': {
+    subject: 'Her card was declined and her cart vanished',
+    body: 'A lady spent an hour putting 23 items in her cart. The card was declined, so she tried another one, and found the cart empty. She says she will not fill it again, and that she knows where we live.',
+  },
+  'pr-service-fee': {
+    subject: 'PR: a small service fee',
+    body: 'Management wants a service fee that the manager types on the settings page. The intern added it in two minutes and said "easy". When someone says "easy", I review twice.',
+  },
+  'pr-quote-cache': {
+    subject: 'PR: faster delivery quotes',
+    body: 'Working out a delivery price is slow, so the intern added a cache that keeps every price we have computed. The page got much faster. Speed is nice, as long as the number is right.',
+  },
+  'pr-ledger-early': {
+    subject: 'PR: protection against double payment',
+    body: 'The intern added protection against double payment: a ledger that keeps paid orders. So that a second tap on "Pay" can\'t slip through while we wait for the bank, it records the order as early as possible. Clever idea. Clever ideas need longer reviews.',
+  },
+  'inc-retry-count': {
+    subject: '🔥 Payment fails on any network drop!',
+    body: "Since this morning's update, any small network drop makes payment fail immediately. People on the metro try to pay between two stations and give up. Sales dropped as much as my mood.",
+  },
+  'inc-quote-text': {
+    subject: '🔥 Delivering a box of tea for 46!',
+    body: 'Delivering a 2 kg parcel now costs 46 instead of 10. One customer asks if we deliver by private jet. Another wants a photo of the driver to check he isn\'t a celebrity.',
+  },
+  'inc-retry-swallow': {
+    subject: '🔥 "Paid" orders without a single receipt',
+    body: 'The bank has been down for half an hour, and we keep accepting orders and saying "Paid". Not one receipt. The accountant is quietly crying in front of a spreadsheet with no numbers.',
+  },
+  'inc-shared-cart': {
+    subject: "🔥 Customers can see each other's carts!",
+    body: 'A visitor without an account opened her cart and found nappies, fish and a book about divorce. She added none of them. Three other visitors see the same cart, and keep adding to it. The cart has become a group project.',
+  },
+  'feat-bulk': {
+    subject: 'New offer: buy 3 and save',
+    body: "From today, any item a customer buys 3 or more of gets 10% off. Two pieces aren't enough, the third one is. And don't touch the cart the shop page sent you: it shows it with the original prices next to the new ones.",
+  },
+  'feat-minimum': {
+    subject: 'No more single-chewing-gum orders',
+    body: 'The driver crossed the whole city to deliver half a dinar of chewing gum. From today the minimum order is 5 dinars: an order of exactly 5 is accepted, anything below is rejected with a below minimum error. And it matters: reject before we charge a single millime, not after.',
+  },
+  'feat-price-text': {
+    subject: 'The receipt just says "12.5"',
+    body: 'A customer asked us: 12.5 what? Dinars? Bananas? We want the price on the receipt always with two decimals followed by TND, like 12.50 TND and 3.00 TND. And the same rounding we use in the maths, or the receipt will differ from the amount paid by a millime, and the accountant spots a millime from far away.',
+  },
+  'vague-loyal': {
+    subject: 'Reward our loyal customers',
+    body: "Management wants 10% off for loyal customers. That's all I know; the meeting was long and there were sweets.",
+    questions: [
+      { text: 'Who exactly counts as a loyal customer?', answer: 'Anyone who ordered from us 5 times or more before this order. Four is not enough, five is. I count.', key: true },
+      { text: 'Should the discount show in gold?', answer: "Gold? We're a tea shop, not a bank. Any colour, as long as it works." },
+      { text: 'Do we send them a thank-you card?', answer: "Lovely idea. I'll handwrite it on a day when I don't have 40 complaints." },
+    ],
+  },
+  'vague-low-stock': {
+    subject: 'Warn us before something runs out',
+    body: 'Uncle Saleh in the warehouse wants a list of items that are close to running out so he can reorder early. He said "close" and walked off before I could ask.',
+    questions: [
+      { text: 'When is an item close to running out?', answer: 'When 3 pieces or fewer are left. One that reached zero is already out of stock and has its own list in the warehouse; don\'t mix it into this one.', key: true },
+      { text: 'Do we send the alert by email or by phone?', answer: 'Neither. The list shows on the warehouse dashboard, and Uncle Saleh reads it with his morning coffee.' },
+      { text: 'Is green tea a separate item?', answer: "Yes, and it has fanatical fans. But that changes nothing about your task." },
+    ],
+  },
+  'vague-cancel': {
+    subject: 'Customers want to cancel their orders',
+    body: "Every day someone calls to cancel an order, and we have no button for it. Make cancelling possible. Thanks. That's all I have.",
+    questions: [
+      { text: 'Until when can a customer cancel?', answer: "As long as the order hasn't left with the driver. Once it is shipped or delivered it's too late; we don't stop the driver halfway.", key: true },
+      { text: 'Do we refund in cash?', answer: "The money goes back through the bank by itself. Don't worry, you won't carry an envelope to anyone." },
+      { text: 'Why do people cancel tea orders anyway?', answer: 'Someone said they already had tea at home. I judge no one.' },
+    ],
+  },
+}
+
+const storiesEn = Object.fromEntries(Object.entries(storiesAr).map(([id, story]) => [id, { ...story, ...textEn[id] }]))
+
+export const stories = localized({ ar: storiesAr, en: storiesEn })

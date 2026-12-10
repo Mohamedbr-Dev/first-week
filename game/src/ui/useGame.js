@@ -94,7 +94,7 @@ export function useGame({ onSaved } = {}) {
   const run = (missionId, snippet) =>
     exclusive(async () => {
       const { files } = world.missions[missionId]
-      const result = await runInBrowser(snippet === undefined ? { files, checks: visibleChecks } : { files, snippet })
+      const result = await runInBrowser(snippet === undefined ? { files, checks: [...visibleChecks] } : { files, snippet })
       if (result.status === 'done')
         dispatch({ type: 'RUN', missionId, passed: result.checks.every((c) => c.status === 'pass') })
       return result
