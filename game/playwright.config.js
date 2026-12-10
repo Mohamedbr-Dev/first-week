@@ -25,6 +25,7 @@ export default defineConfig({
         DATABASE_URL: 'sqlite+aiosqlite:///./e2e.db',
         JWT_SECRET: 'e2e-secret-that-is-long-enough-32b',
         ALLOWED_ORIGINS: 'http://localhost:4199',
+        SIGNUP_LIMIT: '1000',
       },
     },
   ],

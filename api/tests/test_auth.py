@@ -166,3 +166,15 @@ def test_rate_limiter_forgets_quiet_keys():
     for i in range(5000):
         limiter.allow(f"ip{i}")
     assert len(limiter.calls) < 5000
+
+
+def test_signup_is_rate_limited_per_address(client):
+    codes = [signup(client, email=f"u{i}@example.com").status_code for i in range(6)]
+    assert codes[:5] == [201] * 5
+    assert codes[5] == 429
+    assert codes and signup(client, email="late@example.com").json()["detail"] == "too_many_attempts"
+
+
+def test_api_docs_are_not_served(client):
+    assert client.get("/docs").status_code == 404
+    assert client.get("/openapi.json").status_code == 404

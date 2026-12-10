@@ -16,6 +16,9 @@ _bearer = HTTPBearer(auto_error=False)
 
 LOGIN_LIMIT = 10
 LOGIN_WINDOW = 60.0
+# Sign-ups cost a bcrypt hash and a row each: a few per address every ten minutes.
+SIGNUP_LIMIT = 5
+SIGNUP_WINDOW = 600.0
 
 
 class RateLimiter:
@@ -121,6 +124,8 @@ async def get_current_user(
 
 @router.post("/signup", status_code=201, response_model=TokenOut)
 async def signup(body: SignupIn, request: Request, db: AsyncSession = Depends(get_db)):
+    if not request.app.state.signup_limiter.allow(client_ip(request)):
+        raise HTTPException(429, "too_many_attempts")
     if await db.scalar(select(User).where(User.email == body.email)):
         raise HTTPException(409, "email_taken")
     user = User(email=body.email, name=body.name, password_hash=hash_password(body.password))
